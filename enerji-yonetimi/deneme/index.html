@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ENR-4009 Deneme ve Oyunlar</title><meta name="robots" content="noindex">
+<style>
+:root{--bg:#f4f6f4;--kart:#fff;--yazi:#14232b;--soluk:#5b6b70;--cizgi:#d9e0dd;--ana:#0e4a57;--iyi:#2f7a4b;--kotu:#b03a2e;--sari:#f6ecd6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--yazi);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 16px 60px}h1{font-size:1.35rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 8px}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:16px;margin:14px 0}
+label{display:block;font-weight:600;margin:10px 0 4px}input{font:inherit;width:100%;padding:12px;border:1px solid var(--cizgi);border-radius:8px}
+button{font:inherit;font-weight:600;padding:13px 16px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);cursor:pointer;width:100%;margin-top:12px}
+button.ana{background:var(--ana);color:#fff;border-color:var(--ana)}button:disabled{opacity:.5}
+.sec{display:block;text-align:left;font-weight:400;margin-top:10px}.sec.s{border:2px solid var(--ana);background:#e2eeef;font-weight:600}
+.hata{color:var(--kotu);font-weight:600;margin-top:10px}.soluk{color:var(--soluk);font-size:.9rem}
+.ust{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);padding:8px 0}
+.saat{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.2rem}.saat.az{color:var(--kotu)}
+.cubuk{height:6px;background:var(--cizgi);border-radius:3px;overflow:hidden}.cubuk i{display:block;height:100%;background:var(--ana)}
+.puan{font-size:3rem;font-weight:800;line-height:1}.uyari{background:var(--sari);border-radius:8px;padding:10px 12px;margin-top:10px}
+.izgara{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.izgara i{display:block;aspect-ratio:1;border-radius:6px;background:#22343a}.izgara i.a{background:#f2c230;box-shadow:0 0 10px #f2c230}
+.can{font-weight:700;letter-spacing:3px}.laf{min-height:1.6em;font-weight:600;margin:10px 0 0}.laf.i{color:var(--iyi)}.laf.k{color:var(--kotu)}
+.sec.dg{border:2px solid var(--iyi);background:#e1f1e6}.sec.yn{border:2px solid var(--kotu);background:#f7e3e0}select{font:inherit;width:100%;padding:12px;border:1px solid var(--cizgi);border-radius:8px;background:#fff}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid var(--cizgi);text-align:left}
+</style></head><body><main id="m"></main>
+<script>
+/* Apps Script dışında açıldığında sunucuya doğrudan bağlanır (çoklu Google hesabında da çalışır). */
+(function(){
+  if(window.google&&google.script&&google.script.run)return;
+  var ADRESLER=["https://script.google.com/macros/s/AKfycbyq9bO_dPbt3hNXeXt_EYBpUqP_C_Ttsrb0qcbk-93Y_5XW51Zhz36X8-7qtbZkYlJmDw/exec",
+                "https://script.google.com/macros/s/AKfycbyq9bO_dPbt3hNXeXt_EYBpUqP_C_Ttsrb0qcbk-93Y_5XW51Zhz36X8-7qtbZkYIJmDw/exec"];
+  var secili=null;try{secili=localStorage.getItem("enr-api");}catch(e){}
+  if(ADRESLER.indexOf(secili)<0)secili=null;
+  function gonder(adres,f,a){
+    return fetch(adres,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({f:f,a:a}),redirect:"follow",credentials:"omit"})
+      .then(function(r){if(!r.ok)throw new Error("Sunucu yanıtı: "+r.status);return r.json();});
+  }
+  function cagri(f,a){
+    if(secili)return gonder(secili,f,a);
+    var i=0;
+    function dene(){return gonder(ADRESLER[i],f,a).then(function(x){secili=ADRESLER[i];try{localStorage.setItem("enr-api",secili);}catch(e){}return x;},
+      function(e){i++;if(i<ADRESLER.length)return dene();throw e;});}
+    return dene();
+  }
+  function kosucu(ok,hata){return new Proxy({},{get:function(_,k){
+    if(k==="withSuccessHandler")return function(fn){return kosucu(fn,hata);};
+    if(k==="withFailureHandler")return function(fn){return kosucu(ok,fn);};
+    return function(){var a=[].slice.call(arguments);
+      cagri(k,a).then(function(x){if(x&&x.__hata)throw new Error(x.__hata);if(ok)ok(x);})
+        .catch(function(e){if(hata)hata(e);});};
+  }});}
+  window.google={script:{run:kosucu(null,null)}};
+})();
+</script>
+<script>
+var G={no:"",kod:"",bilgi:null,deneme:null,i:0,yanit:{},sekme:0,bitis:0,sayac:null,soruSayac:null};
+var m=document.getElementById("m");
+function h(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function anahtar(){return "enr-"+G.no+"-"+(G.deneme?G.deneme.n:0);}
+function yukleniyor(t){m.innerHTML='<div class="kart"><p>'+h(t||"Yükleniyor…")+'</p></div>';}
+function cagir(ad,args,ok){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){m.insertAdjacentHTML("beforeend",'<p class="hata">Bağlantı hatası. Sayfayı yenileyip yeniden deneyin. ('+h(e&&e.message)+')</p>');});r[ad].apply(r,args);}
+
+function girisEkrani(hata){
+  m.innerHTML='<h1>Enerji Kaynakları, Yatırımı ve Yönetimi</h1><p class="soluk">Deneme ve sınav sistemi</p><div class="kart">'+
+  '<label for="no">Öğrenci numarası</label><input id="no" inputmode="numeric" autocomplete="off" value="'+h(G.no)+'">'+
+  '<label for="kod">Giriş kodu</label><input id="kod" autocomplete="off" autocapitalize="characters">'+
+  '<button class="ana" id="b">Giriş yap</button>'+(hata?'<p class="hata">'+h(hata)+'</p>':'')+'</div>'+
+  '<p class="soluk">Bu sistemde yalnızca öğrenci numaranız, adınız ve deneme sonuçlarınız tutulur. Veriler dersin öğretim üyesinin erişimindedir, yalnızca bu dersin değerlendirmesi için kullanılır ve not itiraz süresi dolduktan sonra silinir.</p>';
+  document.getElementById("b").onclick=function(){G.no=document.getElementById("no").value.trim();G.kod=document.getElementById("kod").value.trim();if(!G.no||!G.kod)return girisEkrani("Numaranızı ve giriş kodunuzu yazın.");yukleniyor("Giriş yapılıyor…");cagir("api_giris",[G.no,G.kod],function(r){if(!r.ok)return girisEkrani(r.hata);G.bilgi=r;panel();});};
+}
+function anaEkran(){yukleniyor();cagir("api_giris",[G.no,G.kod],function(r){if(!r.ok)return girisEkrani(r.hata);G.bilgi=r;panel();});}
+function panel(hata){
+  var b=G.bilgi,s='<h1>'+h(b.ad)+'</h1><p class="soluk">'+h(G.no)+'</p>';
+  if(b.biten.length){s+='<div class="kart"><h2>Sonuçlarınız</h2><table>';b.biten.forEach(function(d){s+='<tr><td>Deneme '+d.n+' ('+h(d.tur)+')</td><td><b>'+h(d.puan)+'</b></td></tr>';});s+='</table></div>';}
+  s+='<div class="kart">';
+  if(b.acik){s+='<h2>Yarım kalan denemeniz var</h2><p>Süre işlemeye devam ediyor. Hemen dönün.</p><button class="ana" id="b">Denemeye dön</button>';}
+  else if(b.sonraki===0){s+='<h2>Denemelerinizi tamamladınız</h2><p>Final sınavı sınıfta, kâğıt üzerinde yapılacak.</p>';}
+  else if(!(b.sinifSinavi&&b.sonraki===b.azami)){s+='<h2>Deneme '+b.sonraki+' / '+b.azami+'</h2><p>'+b.soruSayisi+' soru, '+b.sure+' dakika. Sorular tek tek gelir, önceki soruya dönülmez. Başladığınızda süre durdurulamaz.</p>'+(b.alistirmaAcik?'<button class="ana" id="b">Denemeyi başlat</button>':'<p class="uyari">Alıştırma denemeleri şu an kapalı.</p>');}
+  else{s+='<h2>Sınav</h2><p>'+b.soruSayisi+' soru, '+b.sure+' dakika. Sınav sınıfta yapılır; kodu tahtadan alın. Sınav sırasında başka sekmeye ya da uygulamaya geçişler kaydedilir.</p><label for="sk">Sınav kodu</label><input id="sk" autocomplete="off" autocapitalize="characters"><button class="ana" id="b">Sınavı başlat</button>';}
+  s+=(hata?'<p class="hata">'+h(hata)+'</p>':'')+'</div>';
+  s+='<div class="kart"><h2>Oyunlar</h2><p>Aynı sorularla yarışın, puan toplayın, lig tablosuna girin. Oyun puanı nota etki etmez.</p><button id="oy">Oyunlara git</button></div>';
+  m.innerHTML=s;document.getElementById("oy").onclick=oyunEkrani;var bt=document.getElementById("b");
+  if(bt)bt.onclick=function(){var sk=document.getElementById("sk");sk=sk?sk.value.trim():"";yukleniyor("Sorular hazırlanıyor…");cagir("api_baslat",[G.no,G.kod,sk],function(r){if(!r.ok){return cagir("api_giris",[G.no,G.kod],function(x){if(x.ok)G.bilgi=x;panel(r.hata);});}basla(r);});};
+}
+function basla(r){
+  G.deneme=r;G.i=0;G.yanit={};G.sekme=0;G.bitis=Date.now()+r.kalanMs;
+  try{var k=JSON.parse(localStorage.getItem(anahtar())||"null");if(k){G.i=Math.min(k.i||0,r.sorular.length-1);G.yanit=k.yanit||{};G.sekme=k.sekme||0;}}catch(e){}
+  clearInterval(G.sayac);G.sayac=setInterval(tik,500);soru();
+}
+function kaydet(){try{localStorage.setItem(anahtar(),JSON.stringify({i:G.i,yanit:G.yanit,sekme:G.sekme}));}catch(e){}}
+function tik(){
+  var k=Math.max(0,G.bitis-Date.now()),e=document.getElementById("saat");
+  if(e){var s=Math.ceil(k/1000);e.textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);e.className="saat"+(s<=60?" az":"");}
+  if(k<=0)bitir();
+}
+function soru(){
+  var d=G.deneme,q=d.sorular[G.i],son=G.i===d.sorular.length-1,sec=G.yanit[q.id]||"";
+  var s='<div class="ust"><span>Soru '+(G.i+1)+' / '+d.sorular.length+'</span><span id="saat" class="saat"></span></div><div class="cubuk"><i style="width:'+Math.round(100*G.i/d.sorular.length)+'%"></i></div>'+
+  '<div class="kart"><p class="soluk">'+(q.tur==="Boşluk doldurma"?"Boşluğa gelecek ifadeyi seçin":"Doğru yanıtı seçin")+'</p><h2>'+h(q.soru)+'</h2>';
+  q.o.forEach(function(o,j){s+='<button class="sec'+(o===sec?" s":"")+'" data-j="'+j+'">'+h(o)+'</button>';});
+  s+='<button class="ana" id="ileri">'+(son?"Bitir ve gönder":"Sonraki soru")+'</button><p class="soluk" id="sb"></p></div>';
+  m.innerHTML=s;tik();window.scrollTo(0,0);
+  Array.prototype.forEach.call(m.querySelectorAll(".sec"),function(b){b.onclick=function(){G.yanit[q.id]=q.o[+b.dataset.j];kaydet();Array.prototype.forEach.call(m.querySelectorAll(".sec"),function(x){x.className="sec";});b.className="sec s";};});
+  document.getElementById("ileri").onclick=ileri;
+  clearInterval(G.soruSayac);
+  if(d.soruBasina>0){var kalan=d.soruBasina;var yaz=function(){var e=document.getElementById("sb");if(e)e.textContent="Bu soru için kalan süre: "+kalan+" sn";};yaz();G.soruSayac=setInterval(function(){kalan--;yaz();if(kalan<=0)ileri();},1000);}
+}
+function ileri(){clearInterval(G.soruSayac);if(G.i>=G.deneme.sorular.length-1)return bitir();G.i++;kaydet();soru();}
+var gonderildi=false;
+function bitir(){
+  if(gonderildi)return;gonderildi=true;clearInterval(G.sayac);clearInterval(G.soruSayac);yukleniyor("Yanıtlarınız gönderiliyor. Sayfayı kapatmayın…");
+  var r=google.script.run.withSuccessHandler(function(x){if(!x.ok){gonderildi=false;m.innerHTML='<div class="kart"><p class="hata">'+h(x.hata)+'</p></div>';return;}try{localStorage.removeItem(anahtar());}catch(e){}rapor(x);})
+  .withFailureHandler(function(){gonderildi=false;m.innerHTML='<div class="kart"><p class="hata">Yanıtlar gönderilemedi. Bağlantınızı kontrol edin; yanıtlarınız telefonunuzda saklı.</p><button class="ana" id="t">Yeniden gönder</button></div>';document.getElementById("t").onclick=bitir;});
+  r.api_bitir(G.no,G.kod,G.yanit,G.sekme);
+}
+function rapor(x){
+  var s='<h1>Deneme '+x.n+' tamamlandı</h1><div class="kart"><div class="puan">'+x.puan+'</div><p>'+x.dogru+' / '+x.toplam+' doğru</p></div><div class="kart"><h2>Tekrar bakmanız gereken bölümler</h2>';
+  s+=x.tekrar.length?'<ul>'+x.tekrar.map(function(t){return'<li>'+h(t)+'</li>';}).join("")+'</ul><p class="soluk">Bu bölümleri ders sitesindeki haftalık çalışma sayfalarından yeniden okuyun.</p>':'<p>Tüm soruları doğru yanıtladınız.</p>';
+  s+='</div><div class="kart"><p>'+(x.kalan>0?((x.kalan===1&&x.sinifSinavi)?'Sırada sınıfta yapılacak sınav var.':'Kalan deneme sayınız: '+x.kalan+'. Bir sonraki denemede farklı sorular gelir.'):'Denemelerinizi tamamladınız. Final sınavı sınıfta, kâğıt üzerinde yapılacak.')+'</p><button id="p">Ana ekrana dön</button></div>';
+  m.innerHTML=s;document.getElementById("p").onclick=function(){gonderildi=false;G.deneme=null;yukleniyor();cagir("api_giris",[G.no,G.kod],function(r){if(!r.ok)return girisEkrani(r.hata);G.bilgi=r;panel();});};
+}
+// ---------------- OYUN MODU ----------------
+var IYI=["Şebeke frekansı 50 Hz, keyfiniz yerinde.","Trafo bile alkışladı.","Kapasite faktörünüz tavan yaptı.","Bu yanıtla bir mahalle daha aydınlandı.","Verim yüzde yüz; termodinamik kıskandı.","Baz yük gibisiniz: hiç düşmüyorsunuz."];
+var KOTU=["Linyit santrali küstü, bacası tütmüyor.","Trafo attı, komşular balkona çıktı.","Sayaç geri dönmeye başladı.","Rüzgâr esmedi, yanıt da gelmedi.","Bu yanıtla fatura kabardı.","Puant saatte yakalandınız.","Atık ısı olarak kaydedildi."];
+var O={ad:"",sorular:[],i:0,cevap:[],seri:0,puan:0,can:3,isik:0,t0:0,bitis:0,sayac:null,duelloId:null,kilit:false,bitti:false};
+function rastgele(a){return a[Math.floor(Math.random()*a.length)];}
+function oyunEkrani(hata){
+  yukleniyor("Oyunlar yükleniyor…");
+  cagir("api_oyunBilgi",[G.no,G.kod],function(r){
+    if(!r.ok)return girisEkrani(r.hata);
+    var s='<h1>Oyunlar</h1>';
+    if(typeof hata==="string")s+='<p class="hata">'+h(hata)+'</p>';
+    if(!r.acik){m.innerHTML=s+'<div class="kart"><p>Oyunlar şu an kapalı.</p><button id="geri">Ana ekrana dön</button></div>';document.getElementById("geri").onclick=anaEkran;return;}
+    if(!r.rumuz){m.innerHTML=s+'<div class="kart"><h2>Önce bir rumuz seçin</h2><p class="soluk">Lig tablosunda adınız değil rumuzunuz görünür. 3–16 karakter. Uygunsuz rumuzlar silinir.</p><label for="ru">Rumuz</label><input id="ru" maxlength="16" autocomplete="off"><button class="ana" id="rk">Kaydet</button><button id="geri">Ana ekrana dön</button></div>';
+      document.getElementById("geri").onclick=anaEkran;
+      document.getElementById("rk").onclick=function(){var v=document.getElementById("ru").value.trim();yukleniyor();cagir("api_rumuz",[G.no,G.kod,v],function(x){oyunEkrani(x.ok?null:x.hata);});};return;}
+    s+='<p class="soluk">Rumuzunuz: <b>'+h(r.rumuz)+'</b></p><div class="kart"><h2>Son 7 günün ligi</h2>';
+    if(r.lig.ilk.length){s+='<table>';r.lig.ilk.forEach(function(x,i){s+='<tr><td>'+(i+1)+'.</td><td>'+(x.ben?'<b>'+h(x.rumuz)+' (siz)</b>':h(x.rumuz))+'</td><td><b>'+x.puan+'</b></td></tr>';});s+='</table><p class="soluk">'+(r.lig.sira?'Sıranız: '+r.lig.sira+' / '+r.lig.katilan+' · Puanınız: '+r.lig.puan:'Henüz ligde değilsiniz; bir oyun oynayın.')+'</p>';}
+    else s+='<p>Lig boş. İlk puanı siz alın.</p>';
+    s+='<p class="soluk">Lig puanı: her oyunda en iyi üç skorunuz ve düello galibiyeti başına 50 puan.</p></div>';
+    s+='<div class="kart"><h2>60 Saniye</h2><p>Bir dakikada kaç doğru? Art arda doğrular puanı katlar.</p><button class="ana" data-o="60 Saniye">Oyna</button></div>';
+    s+='<div class="kart"><h2>Şehri Aydınlat</h2><p>Her doğru yanıt bir mahalleye elektrik verir. Üç yanlışta santraller durur, şehir kararır.</p><button class="ana" data-o="Şehri Aydınlat">Oyna</button></div>';
+    s+='<div class="kart"><h2>Düello</h2><p>Bir arkadaşınıza meydan okuyun: ikiniz de aynı 7 soruyu çözersiniz.</p>';
+    r.bekleyen.forEach(function(b){s+='<div class="uyari"><b>'+h(b.kimden)+'</b> size meydan okudu.<button class="ana" data-d="'+h(b.id)+'">Kabul et ve oyna</button></div>';});
+    if(r.rakipler.length){s+='<label for="rakip">Rakip</label><select id="rakip">'+r.rakipler.map(function(x){return'<option>'+h(x)+'</option>';}).join("")+'</select><button class="ana" id="mo">Meydan oku</button>';}
+    else s+='<p class="soluk">Henüz rumuz seçmiş başka öğrenci yok.</p>';
+    if(r.sonuc.length){s+='<table style="margin-top:12px">';r.sonuc.forEach(function(x){s+='<tr><td>'+h(x.rakip)+'</td><td>'+h(x.benim)+' – '+h(x.onun)+'</td><td><b>'+h(x.sonuc)+'</b></td></tr>';});s+='</table>';}
+    s+='</div><button id="geri">Ana ekrana dön</button>';
+    m.innerHTML=s;
+    document.getElementById("geri").onclick=anaEkran;
+    Array.prototype.forEach.call(m.querySelectorAll("[data-o]"),function(b){b.onclick=function(){oyunBaslat(b.dataset.o,null);};});
+    Array.prototype.forEach.call(m.querySelectorAll("[data-d]"),function(b){b.onclick=function(){oyunBaslat("Düello",{id:b.dataset.d});};});
+    var mo=document.getElementById("mo");if(mo)mo.onclick=function(){oyunBaslat("Düello",{rakip:document.getElementById("rakip").value});};
+  });
+}
+function oyunBaslat(ad,arg){
+  yukleniyor("Sorular geliyor…");
+  cagir("api_oyunBaslat",[G.no,G.kod,ad,arg],function(r){
+    if(!r.ok)return oyunEkrani(r.hata);
+    O={ad:ad,sorular:r.sorular,i:0,cevap:[],seri:0,puan:0,can:3,isik:0,t0:0,bitis:Date.now()+60000,sayac:null,duelloId:r.duelloId||null,kilit:false,bitti:false};
+    if(ad==="60 Saniye")O.sayac=setInterval(function(){var e=document.getElementById("os");var k=Math.max(0,Math.ceil((O.bitis-Date.now())/1000));if(e){e.textContent=k+" sn";e.className="saat"+(k<=10?" az":"");}if(k<=0)oyunBitir();},250);
+    oyunSoru("");
+  });
+}
+function oyunUst(){
+  if(O.ad==="60 Saniye")return'<div class="ust"><span>Puan <b>'+O.puan+'</b> · Seri ×'+Math.min(Math.max(O.seri,1),5)+'</span><span id="os" class="saat"></span></div>';
+  if(O.ad==="Şehri Aydınlat"){var g='';for(var k=0;k<20;k++)g+='<i class="'+(k<O.isik?'a':'')+'"></i>';return'<div class="ust"><span>Aydınlanan mahalle <b>'+O.isik+' / 20</b></span><span>Santral <span class="can">'+"■■■".slice(0,O.can)+"□□□".slice(0,3-O.can)+'</span></span></div><div class="izgara">'+g+'</div>';}
+  return'<div class="ust"><span>Düello · Soru '+(O.i+1)+' / '+O.sorular.length+'</span><span>Doğru <b>'+O.cevap.filter(function(c){return c.ok;}).length+'</b></span></div>';
+}
+function oyunSoru(laf,sinif){
+  if(O.bitti)return;
+  if(O.i>=O.sorular.length)return oyunBitir();
+  var q=O.sorular[O.i],s=oyunUst()+'<div class="kart"><h2>'+h(q.soru)+'</h2>';
+  q.o.forEach(function(o,j){s+='<button class="sec" data-j="'+j+'">'+h(o)+'</button>';});
+  s+='<p class="laf '+(sinif||"")+'">'+h(laf||"")+'</p></div>';
+  m.innerHTML=s;O.t0=Date.now();O.kilit=false;
+  Array.prototype.forEach.call(m.querySelectorAll(".sec"),function(b){b.onclick=function(){oyunYanit(q,+b.dataset.j,b);};});
+}
+function oyunYanit(q,j,b){
+  if(O.kilit||O.bitti)return;O.kilit=true;
+  var y=q.o[j],ok=y===q.d;O.cevap.push({id:q.id,y:y,ms:Date.now()-O.t0,ok:ok});
+  b.className="sec "+(ok?"dg":"yn");
+  if(!ok)Array.prototype.forEach.call(m.querySelectorAll(".sec"),function(x){if(q.o[+x.dataset.j]===q.d)x.className="sec dg";});
+  if(ok){O.seri++;if(O.ad==="60 Saniye")O.puan+=10*Math.min(O.seri,5);if(O.ad==="Şehri Aydınlat")O.isik++;}else{O.seri=0;if(O.ad==="Şehri Aydınlat")O.can--;}
+  var laf=ok?(O.seri>=3?"Seri bağlandınız: "+O.seri+" doğru üst üste. ":"")+rastgele(IYI):rastgele(KOTU);
+  O.i++;
+  setTimeout(function(){
+    if(O.ad==="Şehri Aydınlat"&&(O.can<=0||O.isik>=20))return oyunBitir();
+    oyunSoru(laf,ok?"i":"k");
+  },ok?450:1100);
+}
+function oyunBitir(){
+  if(O.bitti)return;O.bitti=true;clearInterval(O.sayac);yukleniyor("Puanınız hesaplanıyor…");
+  var c=O.cevap.map(function(x){return{id:x.id,y:x.y,ms:x.ms};});
+  cagir("api_oyunBitir",[G.no,G.kod,O.ad,c,O.duelloId],function(r){
+    if(!r.ok)return oyunEkrani(r.hata);
+    var s='<h1>'+h(r.oyun)+'</h1><div class="kart"><div class="puan">'+r.puan+'</div><p>'+r.dogru+' / '+r.toplam+' doğru</p>';
+    if(r.oyun==="Şehri Aydınlat")s+='<p><b>'+(r.isik>=20?"Şehrin tamamı aydınlandı. Belediye başkanı size plaket hazırlıyor.":(r.can<=0?"Şehir karardı. Mum satıcıları size teşekkür ediyor.":"Sorular bitti; şehir yarı aydınlık kaldı."))+'</b></p>';
+    if(r.oyun==="60 Saniye")s+='<p><b>'+(r.puan>=300?"Bu hızla şebekeyi tek başınıza dengelersiniz.":(r.puan>=120?"Fena değil; ara yük santrali kıvamındasınız.":"Isınma turuydu diyelim. Bir daha deneyin."))+'</b></p>';
+    if(r.duello)s+='<p><b>'+(r.duello.bekliyor?h(r.duello.rakip)+" oynayınca sonuç belli olacak.":h(r.duello.rakip)+": "+h(r.duello.onun)+" puan. "+h(r.duello.sonuc)+".")+'</b></p>';
+    s+='</div><div class="kart"><p>'+(r.lig.sira?'Ligde sıranız: <b>'+r.lig.sira+' / '+r.lig.katilan+'</b> · Lig puanınız: <b>'+r.lig.puan+'</b>':'Lig puanınız düello sonuçlanınca güncellenir.')+'</p><button class="ana" id="yo">Oyunlara dön</button></div>';
+    m.innerHTML=s;document.getElementById("yo").onclick=function(){oyunEkrani();};
+  });
+}
+document.addEventListener("visibilitychange",function(){if(document.hidden&&G.deneme&&!gonderildi){G.sekme++;kaydet();}});
+girisEkrani();
+</script></body></html>
