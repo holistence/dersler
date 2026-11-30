@@ -67,11 +67,11 @@ function girisEkrani(hata){
 function anaEkran(){yukleniyor();cagir("api_giris",[G.no,G.kod],function(r){if(!r.ok)return girisEkrani(r.hata);G.bilgi=r;panel();});}
 function panel(hata){
   var b=G.bilgi,s='<h1>'+h(b.ad)+'</h1><p class="soluk">'+h(G.no)+'</p>';
-  if(b.biten.length){s+='<div class="kart"><h2>Sonuçlarınız</h2><table>';b.biten.forEach(function(d){s+='<tr><td>Deneme '+d.n+' ('+h(d.tur)+')</td><td><b>'+h(d.puan)+'</b></td></tr>';});s+='</table></div>';}
+  if(b.biten.length){s+='<div class="kart"><h2>Sonuçlarınız</h2><p class="soluk">'+b.bitenSayi+' deneme çözdünüz · en yüksek puanınız <b>'+h(b.enIyi)+'</b>'+(b.bitenSayi>10?' · son 10 deneme:':'')+'</p><table>';b.biten.forEach(function(d){s+='<tr><td>Deneme '+d.n+' ('+h(d.tur)+')</td><td><b>'+h(d.puan)+'</b></td></tr>';});s+='</table></div>';}
   s+='<div class="kart">';
   if(b.acik){s+='<h2>Yarım kalan denemeniz var</h2><p>Süre işlemeye devam ediyor. Hemen dönün.</p><button class="ana" id="b">Denemeye dön</button>';}
   else if(b.sonraki===0){s+='<h2>Denemelerinizi tamamladınız</h2><p>Final sınavı sınıfta, kâğıt üzerinde yapılacak.</p>';}
-  else if(!(b.sinifSinavi&&b.sonraki===b.azami)){s+='<h2>Deneme '+b.sonraki+' / '+b.azami+'</h2><p>'+b.soruSayisi+' soru, '+b.sure+' dakika. Sorular tek tek gelir, önceki soruya dönülmez. Başladığınızda süre durdurulamaz.</p>'+(b.alistirmaAcik?'<button class="ana" id="b">Denemeyi başlat</button>':'<p class="uyari">Alıştırma denemeleri şu an kapalı.</p>');}
+  else if(!(b.sinifSinavi&&b.sonraki===b.azami)){s+='<h2>Deneme '+b.sonraki+(b.azami?' / '+b.azami:'')+'</h2><p>'+(b.azami?'':'Deneme hakkınız sınırsız ve nota sayılmaz; çalışmak için istediğiniz kadar çözün. ')+b.soruSayisi+' soru, '+b.sure+' dakika. Sorular tek tek gelir, önceki soruya dönülmez. Başladığınızda süre durdurulamaz.</p>'+(b.alistirmaAcik?'<button class="ana" id="b">Denemeyi başlat</button>':'<p class="uyari">Alıştırma denemeleri şu an kapalı.</p>');}
   else{s+='<h2>Sınav</h2><p>'+b.soruSayisi+' soru, '+b.sure+' dakika. Sınav sınıfta yapılır; kodu tahtadan alın. Sınav sırasında başka sekmeye ya da uygulamaya geçişler kaydedilir.</p><label for="sk">Sınav kodu</label><input id="sk" autocomplete="off" autocapitalize="characters"><button class="ana" id="b">Sınavı başlat</button>';}
   s+=(hata?'<p class="hata">'+h(hata)+'</p>':'')+'</div>';
   s+='<div class="kart"><h2>Oyunlar</h2><p>Aynı sorularla yarışın, puan toplayın, lig tablosuna girin. Oyun puanı nota etki etmez.</p><button id="oy">Oyunlara git</button></div>';
@@ -112,7 +112,7 @@ function bitir(){
 function rapor(x){
   var s='<h1>Deneme '+x.n+' tamamlandı</h1><div class="kart"><div class="puan">'+x.puan+'</div><p>'+x.dogru+' / '+x.toplam+' doğru</p></div><div class="kart"><h2>Tekrar bakmanız gereken bölümler</h2>';
   s+=x.tekrar.length?'<ul>'+x.tekrar.map(function(t){return'<li>'+h(t)+'</li>';}).join("")+'</ul><p class="soluk">Bu bölümleri ders sitesindeki haftalık çalışma sayfalarından yeniden okuyun.</p>':'<p>Tüm soruları doğru yanıtladınız.</p>';
-  s+='</div><div class="kart"><p>'+(x.kalan>0?((x.kalan===1&&x.sinifSinavi)?'Sırada sınıfta yapılacak sınav var.':'Kalan deneme sayınız: '+x.kalan+'. Bir sonraki denemede farklı sorular gelir.'):'Denemelerinizi tamamladınız. Final sınavı sınıfta, kâğıt üzerinde yapılacak.')+'</p><button id="p">Ana ekrana dön</button></div>';
+  s+='</div><div class="kart"><p>'+(x.kalan<0?'İstediğiniz kadar yeni deneme çözebilirsiniz. Her denemede önce henüz görmediğiniz sorular gelir.':x.kalan>0?((x.kalan===1&&x.sinifSinavi)?'Sırada sınıfta yapılacak sınav var.':'Kalan deneme sayınız: '+x.kalan+'. Bir sonraki denemede farklı sorular gelir.'):'Denemelerinizi tamamladınız. Final sınavı sınıfta, kâğıt üzerinde yapılacak.')+'</p><button id="p">Ana ekrana dön</button></div>';
   m.innerHTML=s;document.getElementById("p").onclick=function(){gonderildi=false;G.deneme=null;yukleniyor();cagir("api_giris",[G.no,G.kod],function(r){if(!r.ok)return girisEkrani(r.hata);G.bilgi=r;panel();});};
 }
 // ---------------- OYUN MODU ----------------
