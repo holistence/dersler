@@ -17,6 +17,7 @@ button.ana{background:var(--ana);color:#fff;border-color:var(--ana)}button:disab
 .izgara{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.izgara i{display:block;aspect-ratio:1;border-radius:6px;background:#22343a}.izgara i.a{background:#f2c230;box-shadow:0 0 10px #f2c230}
 .can{font-weight:700;letter-spacing:3px}.laf{min-height:1.6em;font-weight:600;margin:10px 0 0}.laf.i{color:var(--iyi)}.laf.k{color:var(--kotu)}
 .sec.dg{border:2px solid var(--iyi);background:#e1f1e6}.sec.yn{border:2px solid var(--kotu);background:#f7e3e0}select{font:inherit;width:100%;padding:12px;border:1px solid var(--cizgi);border-radius:8px;background:#fff}
+.sehir{display:block;width:100%;height:auto;border-radius:12px;margin:10px 0;background:#0b1620}.sehir .yeni{animation:yan 1s ease-out}@keyframes yan{0%{opacity:0}40%{opacity:1}55%{opacity:.3}100%{opacity:1}}
 table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid var(--cizgi);text-align:left}
 </style></head><body><main id="m"></main>
 <script>
@@ -118,6 +119,30 @@ function rapor(x){
 // ---------------- OYUN MODU ----------------
 var IYI=["Şebeke frekansı 50 Hz, keyfiniz yerinde.","Trafo bile alkışladı.","Kapasite faktörünüz tavan yaptı.","Bu yanıtla bir mahalle daha aydınlandı.","Verim yüzde yüz; termodinamik kıskandı.","Baz yük gibisiniz: hiç düşmüyorsunuz."];
 var KOTU=["Linyit santrali küstü, bacası tütmüyor.","Trafo attı, komşular balkona çıktı.","Sayaç geri dönmeye başladı.","Rüzgâr esmedi, yanıt da gelmedi.","Bu yanıtla fatura kabardı.","Puant saatte yakalandınız.","Atık ısı olarak kaydedildi."];
+var SEHIR=null;
+function sehirUret(){var t=7,r=function(){t=(t*16807)%2147483647;return t/2147483647;},b=[],x=0,k;
+  for(k=0;k<20;k++){var w=k%5===2?22:16+Math.floor(r()*4),h=40+Math.floor(r()*85);if(k===9)h=135;b.push({x:x,w:w,h:h});x+=w+1;}
+  var s=360/x;b.forEach(function(o){o.x=o.x*s;o.w=o.w*s;});
+  var sira=b.map(function(_,i){return i;});for(k=19;k>0;k--){var j=Math.floor(r()*(k+1)),q=sira[k];sira[k]=sira[j];sira[j]=q;}
+  b.forEach(function(o,i){o.s=sira.indexOf(i);});
+  var arka=[];x=0;while(x<360){var w2=20+r()*30;arka.push({x:x,w:w2,h:60+r()*70});x+=w2;}
+  var yildiz=[];for(k=0;k<26;k++)yildiz.push({x:r()*360,y:r()*70,r:r()*0.9+0.3});
+  return{b:b,arka:arka,yildiz:yildiz};}
+function sehirSvg(n){var S=SEHIR||(SEHIR=sehirUret()),Y=170,o='<svg class="sehir" viewBox="0 0 360 180" role="img" aria-label="Aydınlanan mahalle: '+n+' / 20">';
+  o+='<defs><radialGradient id="hl" cx="50%" cy="100%" r="80%"><stop offset="0" stop-color="#f2c230" stop-opacity="'+(0.55*n/20).toFixed(2)+'"/><stop offset="1" stop-color="#f2c230" stop-opacity="0"/></radialGradient></defs>';
+  o+='<rect width="360" height="180" fill="#0b1620"/><rect width="360" height="180" fill="url(#hl)"/>';
+  S.yildiz.forEach(function(y){o+='<circle cx="'+y.x.toFixed(1)+'" cy="'+y.y.toFixed(1)+'" r="'+y.r.toFixed(2)+'" fill="#fff" opacity="'+(0.8-0.6*n/20).toFixed(2)+'"/>';});
+  o+='<circle cx="322" cy="28" r="11" fill="#e8e4d0" opacity="0.85"/><circle cx="327" cy="24" r="10" fill="#0b1620" opacity="0.85"/>';
+  S.arka.forEach(function(a){o+='<rect x="'+a.x.toFixed(1)+'" y="'+(Y-a.h).toFixed(1)+'" width="'+(a.w+0.5).toFixed(1)+'" height="'+a.h.toFixed(1)+'" fill="#14222b"/>';});
+  S.b.forEach(function(b,i){var yan=b.s<n,yeni=b.s===n-1,top=Y-b.h;
+    o+='<rect x="'+b.x.toFixed(1)+'" y="'+top+'" width="'+b.w.toFixed(1)+'" height="'+b.h+'" fill="'+(yan?'#2e4550':'#1a2830')+'"/>';
+    if(i===9)o+='<rect x="'+(b.x+b.w/2-0.6).toFixed(1)+'" y="'+(top-14)+'" width="1.2" height="14" fill="#1a2830"/><circle cx="'+(b.x+b.w/2).toFixed(1)+'" cy="'+(top-14)+'" r="1.8" fill="'+(yan?'#ff5a4a':'#3a2a2a')+'"/>';
+    var cols=b.w>18?3:2,gw=(b.w-4)/cols,g='';
+    for(var yy=top+5;yy<Y-6;yy+=9)for(var c=0;c<cols;c++){var on=yan&&((i*7+c*3+yy)%5!==0);g+='<rect x="'+(b.x+2+c*gw+gw*0.2).toFixed(1)+'" y="'+yy+'" width="'+(gw*0.6).toFixed(1)+'" height="4" fill="'+(on?'#ffd75e':'#24343c')+'"/>';}
+    o+='<g'+(yeni?' class="yeni"':'')+'>'+g+'</g>';});
+  o+='<rect y="'+Y+'" width="360" height="10" fill="#0e1a22"/>';
+  for(var l=6;l<360;l+=24)o+='<circle cx="'+l+'" cy="'+(Y+3)+'" r="1.3" fill="'+(n>=l/18?'#ffe9a0':'#2a3a42')+'"/>';
+  return o+'</svg>';}
 var O={ad:"",sorular:[],i:0,cevap:[],seri:0,puan:0,can:3,isik:0,t0:0,bitis:0,sayac:null,duelloId:null,kilit:false,bitti:false};
 function rastgele(a){return a[Math.floor(Math.random()*a.length)];}
 function oyunEkrani(hata){
@@ -160,7 +185,7 @@ function oyunBaslat(ad,arg){
 }
 function oyunUst(){
   if(O.ad==="60 Saniye")return'<div class="ust"><span>Puan <b>'+O.puan+'</b> · Seri ×'+Math.min(Math.max(O.seri,1),5)+'</span><span id="os" class="saat"></span></div>';
-  if(O.ad==="Şehri Aydınlat"){var g='';for(var k=0;k<20;k++)g+='<i class="'+(k<O.isik?'a':'')+'"></i>';return'<div class="ust"><span>Aydınlanan mahalle <b>'+O.isik+' / 20</b></span><span>Santral <span class="can">'+"■■■".slice(0,O.can)+"□□□".slice(0,3-O.can)+'</span></span></div><div class="izgara">'+g+'</div>';}
+  if(O.ad==="Şehri Aydınlat"){return'<div class="ust"><span>Aydınlanan mahalle <b>'+O.isik+' / 20</b></span><span>Santral <span class="can">'+"■■■".slice(0,O.can)+"□□□".slice(0,3-O.can)+'</span></span></div>'+sehirSvg(O.isik);}
   return'<div class="ust"><span>Düello · Soru '+(O.i+1)+' / '+O.sorular.length+'</span><span>Doğru <b>'+O.cevap.filter(function(c){return c.ok;}).length+'</b></span></div>';
 }
 function oyunSoru(laf,sinif){
