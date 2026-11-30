@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Proje Yönetimi · Deneme, Oyunlar ve Projem</title><meta name="robots" content="noindex">
+<style>
+:root{--bg:#f4f6f4;--kart:#fff;--yazi:#14232b;--soluk:#5b6b70;--cizgi:#d9e0dd;--ana:#0e4a57;--iyi:#2f7a4b;--kotu:#b03a2e;--sari:#f6ecd6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--yazi);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 16px 60px}h1{font-size:1.35rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 8px}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:16px;margin:14px 0}
+label{display:block;font-weight:600;margin:10px 0 4px}input{font:inherit;width:100%;padding:12px;border:1px solid var(--cizgi);border-radius:8px}
+button{font:inherit;font-weight:600;padding:13px 16px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);cursor:pointer;width:100%;margin-top:12px}
+button.ana{background:var(--ana);color:#fff;border-color:var(--ana)}button:disabled{opacity:.5}
+.sec{display:block;text-align:left;font-weight:400;margin-top:10px}.sec.s{border:2px solid var(--ana);background:#e2eeef;font-weight:600}
+.hata{color:var(--kotu);font-weight:600;margin-top:10px}.soluk{color:var(--soluk);font-size:.9rem}
+.ust{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);padding:8px 0}
+.saat{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.2rem}.saat.az{color:var(--kotu)}
+.cubuk{height:6px;background:var(--cizgi);border-radius:3px;overflow:hidden}.cubuk i{display:block;height:100%;background:var(--ana)}
+.puan{font-size:3rem;font-weight:800;line-height:1}.uyari{background:var(--sari);border-radius:8px;padding:10px 12px;margin-top:10px}
+.izgara{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.izgara i{display:block;aspect-ratio:1;border-radius:6px;background:#22343a}.izgara i.a{background:#f2c230;box-shadow:0 0 10px #f2c230}
+.can{font-weight:700;letter-spacing:3px}.laf{min-height:1.6em;font-weight:600;margin:10px 0 0}.laf.i{color:var(--iyi)}.laf.k{color:var(--kotu)}
+.sec.dg{border:2px solid var(--iyi);background:#e1f1e6}.sec.yn{border:2px solid var(--kotu);background:#f7e3e0}select{font:inherit;width:100%;padding:12px;border:1px solid var(--cizgi);border-radius:8px;background:#fff}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid var(--cizgi);text-align:left}
+main.genis{max-width:880px}
+.menu button{text-align:left;font-size:1.15rem;padding:18px 16px}.menu small{display:block;font-weight:400;font-size:.85rem;opacity:.85;margin-top:4px}
+.pj-adim{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 18px}
+.pj-adim button{width:auto;margin:0;border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:500;color:var(--soluk)}
+.pj-adim button[aria-current]{background:var(--ana);border-color:var(--ana);color:#fff}.pj-adim button.bitti{color:var(--yazi);border-color:var(--iyi)}
+.pj-ust{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#b98216;margin:0 0 4px}.pj-h2{margin-top:26px}
+textarea{font:inherit;width:100%;min-height:84px;padding:10px 12px;border:1px solid var(--cizgi);border-radius:8px;resize:vertical}
+label small{font-weight:400;color:var(--soluk)}
+.pj-say{font-size:.72rem;color:var(--soluk);text-align:right;margin-top:2px;min-height:1em}
+.pj-sat{display:grid;gap:6px;margin:6px 0;align-items:end}.pj-sat input,.pj-sat select{padding:9px 10px}
+.pj-sat.p{grid-template-columns:minmax(0,2fr) 1fr 1fr minmax(0,1.4fr)}
+.pj-sat.f{grid-template-columns:30px minmax(0,2.2fr) minmax(0,1fr) 80px 120px}
+.pj-sat.r{grid-template-columns:minmax(0,1.6fr) 84px 120px minmax(0,1.6fr)}
+.pj-sat.iki{grid-template-columns:1fr 1fr}
+.kart>input{margin:4px 0}
+.pj-kod{font-weight:700;padding-bottom:10px}
+.pj-bas{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--soluk);margin-top:8px}.pj-sat.pj-bas{display:grid}
+@media(max-width:640px){.pj-sat.p,.pj-sat.r{grid-template-columns:1fr 1fr}.pj-sat.f{grid-template-columns:30px repeat(3,minmax(0,1fr))}.pj-sat.f .pj-ad{grid-column:2/5}.pj-sat.f .pj-ad+input{grid-column-start:2}.pj-sat.pj-bas{display:none}}
+.pj-rozet{display:inline-block;font-size:.75rem;padding:3px 9px;border-radius:999px;background:#e2eeef;color:var(--ana)}
+.pj-olc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.pj-olc div{background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:10px 12px}
+.pj-olc b{display:block;font-size:1.3rem}.pj-olc span{font-size:.78rem;color:var(--soluk)}
+.pj-olc .kotu b{color:var(--kotu)}.pj-olc .iyi b{color:var(--iyi)}
+ul.pj-dnt{list-style:none;padding:0;margin:10px 0}ul.pj-dnt li{padding:7px 10px;border-radius:8px;margin:5px 0;font-size:.9rem}
+ul.pj-dnt li.h{background:#f7e3e0;color:var(--kotu)}ul.pj-dnt li.u{background:var(--sari)}ul.pj-dnt li.t{background:#e1f1e6;color:var(--iyi)}
+.pj-kaydir{overflow-x:auto}table.pj-t{font-size:.85rem}table.pj-t td,table.pj-t th{text-align:right}table.pj-t td:nth-child(-n+2),table.pj-t th:nth-child(-n+2){text-align:left}
+table.pj-t tr.kr td{background:var(--sari)}
+svg.pj-gantt{width:100%;height:auto;display:block;margin-top:10px;font-family:ui-monospace,Menlo,monospace}
+.pj-sec{display:grid;gap:8px;margin:10px 0}.pj-sec label{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.95rem;border:1px solid var(--cizgi);border-radius:8px;padding:10px;margin:0;cursor:pointer}
+.pj-sec input{width:auto;margin-top:5px}
+.pj-olay{border-left:4px solid #b98216}
+details{margin:10px 0}summary{cursor:pointer;color:var(--ana);font-size:.9rem}
+.pj-dugme{display:flex;gap:8px;flex-wrap:wrap}.pj-dugme button{width:auto;flex:1 1 auto}
+#pjToast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--yazi);color:#fff;padding:9px 16px;border-radius:999px;font-size:.85rem;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#pjToast.goster{opacity:1}
+.izgara i.a{background:#2f7a4b;box-shadow:0 0 10px #2f7a4b}
+
+.pj-geri{background:#eef5f0;border:1px solid #cfe3d6;border-radius:10px;padding:10px 12px;margin-top:12px}.pj-geri p{margin:6px 0}
+</style></head><body><main id="m"></main>
+<script>
+/* Apps Script dışında açıldığında sunucuya doğrudan bağlanır (çoklu Google hesabında da çalışır). */
+(function(){
+  if(window.google&&google.script&&google.script.run)return;
+  var ADRESLER=["https://script.google.com/macros/s/AKfycbwwG-hxh9bE5u6oxeFFn2i_hdF9d50QABmoW0k5B3CFwxFsE2n_S0vzxVUSX_tLhU642A/exec"];
+  var secili=null;try{secili=localStorage.getItem("py-api");}catch(e){}
+  if(ADRESLER.indexOf(secili)<0)secili=null;
+  function gonder(adres,f,a){
+    return fetch(adres,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({f:f,a:a}),redirect:"follow",credentials:"omit"})
+      .then(function(r){if(!r.ok)throw new Error("Sunucu yanıtı: "+r.status);return r.json();});
+  }
+  function cagri(f,a){
+    if(secili)return gonder(secili,f,a);
+    var i=0;
+    function dene(){return gonder(ADRESLER[i],f,a).then(function(x){secili=ADRESLER[i];try{localStorage.setItem("py-api",secili);}catch(e){}return x;},
+      function(e){i++;if(i<ADRESLER.length)return dene();throw e;});}
+    return dene();
+  }
+  function kosucu(ok,hata){return new Proxy({},{get:function(_,k){
+    if(k==="withSuccessHandler")return function(fn){return kosucu(fn,hata);};
+    if(k==="withFailureHandler")return function(fn){return kosucu(ok,fn);};
+    return function(){var a=[].slice.call(arguments);
+      cagri(k,a).then(function(x){if(x&&x.__hata)throw new Error(x.__hata);if(ok)ok(x);})
+        .catch(function(e){if(hata)hata(e);});};
+  }});}
+  window.google={script:{run:kosucu(null,null)}};
+})();
+</script>
+<script>
+/* ===== Proje hesap çekirdeği (derleme betiği hem Kod.gs'ye hem arayüze ekler; ikisinde aynı kalır) =====
+ * Olay üretimi ve kişiye özel kısıtlar burada DEĞİL, yalnızca Kod.gs'dedir. */
+var PY = (function () {
+  "use strict";
+  var KATSAYI_VARSAYILAN = {SikistirmaOrani: 0.15, MemnuniyetEkButce: 15, MemnuniyetRet: 20, MemnuniyetDegisiklik: 5,
+    MemnuniyetGecikmeHafta: 4, MemnuniyetAsimSabit: 10, MemnuniyetAsimTavan: 20};
+  function kat(S, k) { var v = S && S.katsayi ? Number(S.katsayi[k]) : NaN; return isNaN(v) ? KATSAYI_VARSAYILAN[k] : v; }
+
+  function oncul(metin) { return String(metin || "").toUpperCase().split(/[^A-Z]+/).filter(Boolean); }
+
+  /* Kritik Yol Yöntemi. faaliyet: [{id, onc:[id], sure}] */
+  function kyy(faaliyet) {
+    var m = {}, hata = [];
+    faaliyet.forEach(function (f) { m[f.id] = f; });
+    faaliyet.forEach(function (f) {
+      f.onc.forEach(function (o) {
+        if (o === f.id) hata.push(f.id + " kendisinin öncülü olamaz.");
+        else if (!m[o]) hata.push(f.id + " faaliyetinin öncülü " + o + " tabloda yok.");
+      });
+    });
+    if (hata.length) return {ok: false, hata: hata};
+    var sira = [], gor = {}, don = false;
+    function gez(id) {
+      if (gor[id] === 2) return;
+      if (gor[id] === 1) { don = true; return; }
+      gor[id] = 1; m[id].onc.forEach(gez); gor[id] = 2; sira.push(id);
+    }
+    faaliyet.forEach(function (f) { gez(f.id); });
+    if (don) return {ok: false, hata: ["Öncül ilişkilerinde döngü var: bir faaliyet dolaylı olarak kendisini bekliyor."]};
+    var ES = {}, EF = {}, LS = {}, LF = {}, bol = {}, sure = 0;
+    sira.forEach(function (id) {
+      ES[id] = m[id].onc.reduce(function (a, o) { return Math.max(a, EF[o]); }, 0);
+      EF[id] = ES[id] + m[id].sure; sure = Math.max(sure, EF[id]);
+    });
+    sira.slice().reverse().forEach(function (id) {
+      var ard = faaliyet.filter(function (f) { return f.onc.indexOf(id) >= 0; });
+      LF[id] = ard.reduce(function (a, f) { return Math.min(a, LS[f.id]); }, sure);
+      LS[id] = LF[id] - m[id].sure; bol[id] = LS[id] - ES[id];
+    });
+    var kritik = sira.filter(function (id) { return bol[id] === 0; })
+      .sort(function (a, b) { return ES[a] - ES[b] || (a < b ? -1 : 1); });
+    return {ok: true, ES: ES, EF: EF, LS: LS, LF: LF, bol: bol, sure: sure, kritik: kritik};
+  }
+
+  function sayi(v) { var n = Number(String(v === undefined || v === null ? "" : v).replace(",", ".")); return isNaN(n) ? 0 : n; }
+  function gecerli(S) {
+    return (S.faaliyet || []).filter(function (f) { return String(f.ad || "").trim() && sayi(f.sure) > 0 && sayi(f.maliyet) > 0; })
+      .map(function (f) { return {id: f.id, ad: String(f.ad).trim(), onc: oncul(f.onc), sure: Math.round(sayi(f.sure)), maliyet: Math.round(sayi(f.maliyet))}; });
+  }
+  function topla(d, a) { return d.reduce(function (t, x) { return t + (Number(x[a]) || 0); }, 0); }
+  function bpd(S) { return (S.risk || []).reduce(function (t, r) { return t + sayi(r.o) / 100 * sayi(r.e); }, 0); }
+  function para(n) { return Math.round(n).toLocaleString("tr-TR") + " TL"; }
+  function dolu(x) { return String(x || "").trim(); }
+
+  /* Başlat aşaması denetimi */
+  function baslatHata(S) {
+    var h = [], b = S.baslat || {};
+    if (!dolu(b.ad)) h.push("Proje adını yazın.");
+    if (dolu(b.sorun).length < 40) h.push("Sorun tanımı en az 40 karakter olmalı.");
+    if (dolu(b.hedef).length < 40) h.push("SMART hedef en az 40 karakter olmalı.");
+    if ((S.paydas || []).filter(function (p) { return dolu(p.ad) && dolu(p.beklenti); }).length < 4) h.push("Dört paydaşı beklentileriyle birlikte girin.");
+    return h;
+  }
+
+  /* Başlat aşamasının anında geri bildirimi: {hata:[], uyari:[], tamam:[]} (uyarılar ilerlemeyi engellemez) */
+  function baslatKontrol(S) {
+    var h = baslatHata(S), u = [], t = [], b = S.baslat || {}, sorun = dolu(b.sorun), hedef = dolu(b.hedef);
+    if (sorun.length >= 40) {
+      if (/(m[ae]l[iı](d[iı]r)?|yap[ıi]lmal[ıi]|kurulmal[ıi]|açılmal[ıi]|alınmal[ıi])([\s.,;!]|$)/i.test(sorun)) u.push("Sorun tanımınız bir çözüm cümlesine benziyor (\"…yapılmalı\"). Çözümü değil, kimin hangi sorunu yaşadığını yazın.");
+      else if (!/\d/.test(sorun)) u.push("Sorunu bir sayıyla gösterin: kaç kişi, ne kadar süre, ne kadar para? Ölçülmemiş sorunun çözüldüğü de anlaşılamaz.");
+      else t.push("Sorun tanımı ölçülebilir bir gösterge içeriyor.");
+    }
+    if (hedef.length >= 40) {
+      var smart = true;
+      if (!/\d/.test(hedef)) { u.push("Hedefiniz ölçülebilir değil (SMART'ın M'si): bir sayı, oran ya da hedef değer yazın."); smart = false; }
+      if (!/(20\d\d|ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık|hafta|ay |ay\b|yıl|dönem|sonuna kadar|içinde|tarih)/i.test(hedef)) { u.push("Hedefiniz zamana bağlı değil (SMART'ın T'si): ne zamana kadar?"); smart = false; }
+      if (/(mümkün olduğunca|olabildiğince|daha iyi|en iyi şekilde)/i.test(hedef)) { u.push("\"Mümkün olduğunca\", \"daha iyi\" gibi ifadeler ölçülemez; yerine bir hedef değer koyun."); smart = false; }
+      if (smart) t.push("Hedefiniz ölçülebilir ve zamana bağlı görünüyor.");
+    }
+    var P = (S.paydas || []).filter(function (p) { return dolu(p.ad); });
+    if (P.length >= 4) {
+      if (!P.some(function (p) { return p.guc === "yuksek" && p.ilgi === "yuksek"; })) u.push("Hiçbir paydaşı \"yakından yönet\" grubuna (yüksek güç, yüksek ilgi) koymadınız. Projeyi onaylayan ya da finanse eden taraf genellikle bu gruptadır.");
+      var adlar = P.map(function (p) { return dolu(p.ad).toLocaleLowerCase("tr"); });
+      if (adlar.some(function (a, i) { return adlar.indexOf(a) !== i; })) u.push("Aynı paydaşı iki kez yazdınız.");
+      if (P.every(function (p) { return p.guc === P[0].guc && p.ilgi === P[0].ilgi; })) u.push("Bütün paydaşlar aynı grupta. Paydaşların gücü ve ilgisi gerçekten aynı mı?");
+      else t.push("Paydaşlar farklı yönetim gruplarına dağılmış.");
+    }
+    return {hata: h, uyari: u, tamam: t};
+  }
+
+  /* Plan denetimi: {hata:[], uyari:[], tamam:[]} */
+  function denetle(S) {
+    var h = baslatHata(S), u = [], t = [], F = gecerli(S), K = F.length ? kyy(F) : null, kap = S.kapsam || {ic: [], dis: []};
+    if (kap.ic.filter(dolu).length < 3) h.push("En az 3 kapsam içi madde girin.");
+    if (kap.dis.filter(dolu).length < 2) h.push("En az 2 kapsam dışı madde girin.");
+    kap.ic.filter(dolu).forEach(function (x) { if (/(mek|mak)$/i.test(dolu(x))) u.push("Kapsam öğesi \"" + dolu(x) + "\" bir faaliyete benziyor. İKY ve kapsam öğeleri isimle yazılır (çıktı), fiille değil."); });
+    if (F.length < 6) h.push("En az 6 faaliyet girin (ad, süre ve maliyet dolu olmalı). Şu an: " + F.length + ".");
+    var yarim = (S.faaliyet || []).filter(function (f) { return (dolu(f.ad) || dolu(f.sure) || dolu(f.maliyet)) && !(dolu(f.ad) && sayi(f.sure) > 0 && sayi(f.maliyet) > 0); });
+    if (yarim.length) u.push(yarim.map(function (f) { return f.id; }).join(", ") + " satırı eksik; hesaba katılmıyor.");
+    if (K && !K.ok) h = h.concat(K.hata);
+    var mal = topla(F, "maliyet"), yedek = sayi(S.yedek), B = bpd(S), P = S.param || {tavan: 0, sinir: 0};
+    if (K && K.ok && F.length) {
+      if (K.sure > P.sinir) h.push("Proje süresi " + K.sure + " hafta; süre sınırınız " + P.sinir + " hafta.");
+      else t.push("Süre sınırın içinde: " + K.sure + " / " + P.sinir + " hafta.");
+      if (F.length >= 6 && K.kritik.length === F.length) u.push("Tüm faaliyetler kritik yolda. Hiçbir faaliyette bolluk yok; tek bir gecikme projeyi geciktirir.");
+      var bassiz = F.filter(function (f) { return !f.onc.length; }).length;
+      if (F.length >= 6 && bassiz > 3) u.push(bassiz + " faaliyetin öncülü yok. Gerçekten hepsi aynı anda başlayabilir mi?");
+    }
+    if (mal + yedek > P.tavan) h.push("Maliyet ve yedek akçe toplamı " + para(mal + yedek) + "; bütçe tavanınız " + para(P.tavan) + ".");
+    else if (F.length) t.push("Bütçe tavanın içinde: " + para(mal + yedek) + " / " + para(P.tavan) + ".");
+    (S.risk || []).forEach(function (r, i) {
+      if (dolu(r.ad) && dolu(r.ad).length < 20) u.push("Risk " + (i + 1) + " çok kısa. Neden–olay–etki kalıbıyla yazın: \"… nedeniyle … olabilir; bu da … ile sonuçlanır.\"");
+      if (sayi(r.o) >= 100) u.push("Risk " + (i + 1) + ": olasılığı %100 olan bir olay risk değil, sorundur; planın içine alınmalıdır.");
+    });
+    if ((S.risk || []).filter(function (r) { return dolu(r.ad) && sayi(r.o) > 0 && sayi(r.o) <= 100 && sayi(r.e) > 0 && dolu(r.onlem); }).length < 3) h.push("Üç riskin tamamı girilmeli (olasılık %1–100, etki ve önlem dahil).");
+    else if (yedek <= 0) h.push("Yedek akçe ayırmadınız.");
+    else if (yedek < 0.8 * B) u.push("Yedek akçeniz (" + para(yedek) + ") risklerin beklenen parasal değerinin (" + para(B) + ") belirgin biçimde altında.");
+    else if (yedek > 2.5 * B) u.push("Yedek akçeniz beklenen parasal değerin 2,5 katından fazla; bütçeyi gereksiz bağlıyor olabilirsiniz.");
+    return {hata: h, uyari: u, tamam: t, F: F, K: K, maliyet: mal, bpd: B};
+  }
+
+  /* Seçenek kümeleri: sunucu kararları bununla doğrular, arayüz metinleri bununla kurar */
+  var SECENEK = {gecikme: ["kabul", "sikistir"], maliyet: ["yedek", "ekbutce"], kapsam: ["kabul", "degisiklik", "reddet"]};
+
+  /* Kararlara göre gerçekleşen durum. Ölçüt öğrencinin taahhüdüdür: temel plan süresi ve maliyet + yedek akçe. */
+  function gerceklesen(S) {
+    var F = S.temel.F.map(function (f) { return {id: f.id, ad: f.ad, onc: f.onc.slice(), sure: f.sure, maliyet: f.maliyet, plan: f.maliyet}; });
+    var m = {}; F.forEach(function (f) { m[f.id] = f; });
+    var planMal = topla(S.temel.F, "maliyet"), yedek = sayi(S.yedek);
+    var ek = 0, mem = 100, tavan = planMal + yedek, sinir = S.temel.K.sure;
+    (S.yurut ? S.yurut.olay : []).forEach(function (o, i) {
+      var k = S.yurut.karar[i]; if (!k || !k.sec) return;
+      if (o.tur === "gecikme") {
+        if (k.sec === "sikistir") { var c = Math.round(o.hafta * kat(S, "SikistirmaOrani") * m[o.hedef].plan); ek += c; m[o.hedef].sikistirma = c; }
+        else m[o.hedef].sure += o.hafta;
+      } else if (o.tur === "maliyet") {
+        var a = Math.round(m[o.hedef].plan * o.oran / 100); m[o.hedef].maliyet += a;
+        if (k.sec === "ekbutce") { tavan += a; mem -= kat(S, "MemnuniyetEkButce"); }
+      } else if (o.tur === "kapsam") {
+        if (k.sec === "reddet") mem -= kat(S, "MemnuniyetRet");
+        else {
+          F.push({id: "X", ad: "Müşteri ek talebi", onc: [o.onc], sure: o.sure, maliyet: o.maliyet, plan: 0});
+          if (k.sec === "degisiklik") { tavan += o.maliyet; sinir += o.sure; mem -= kat(S, "MemnuniyetDegisiklik"); }
+        }
+      }
+    });
+    var K = kyy(F), mal = topla(F, "maliyet") + ek;
+    var gec = Math.max(0, K.sure - sinir), asim = Math.max(0, mal - tavan);
+    mem -= gec * kat(S, "MemnuniyetGecikmeHafta");
+    if (asim > 0) mem -= kat(S, "MemnuniyetAsimSabit") + Math.min(kat(S, "MemnuniyetAsimTavan"), Math.round(asim / tavan * 100));
+    return {F: F, K: K, maliyet: mal, ek: ek, tavan: tavan, sinir: sinir, gecikme: gec, asim: asim,
+      yedekKullanilan: Math.min(yedek, Math.max(0, mal - planMal)), memnuniyet: Math.max(0, Math.round(mem))};
+  }
+
+  /* i. olay için her seçeneğin sonucu (önceki kararlar sabit, sonraki olaylar yok sayılır) */
+  function kararEtki(S, i) {
+    var o = S.yurut.olay[i];
+    return SECENEK[o.tur].map(function (sec) {
+      var k = S.yurut.karar.slice(0, i).concat([{sec: sec}]);
+      var G = gerceklesen({temel: S.temel, yedek: S.yedek, katsayi: S.katsayi, yurut: {olay: S.yurut.olay.slice(0, i + 1), karar: k}});
+      return {sec: sec, sure: G.K.sure, sinir: G.sinir, maliyet: G.maliyet, tavan: G.tavan, memnuniyet: G.memnuniyet, gecikme: G.gecikme, asim: G.asim, kalanYedek: sayi(S.yedek) - G.yedekKullanilan};
+    });
+  }
+
+  /* Kazanılmış değer: durum tarihi temel planın yarısı */
+  function kazanilmis(S, G) {
+    var T = Math.max(1, Math.round(S.temel.K.sure / 2)), TK = S.temel.K, PV = 0, EV = 0, AC = 0;
+    function pay(b, e) { return e <= b ? 0 : Math.min(1, Math.max(0, (T - b) / (e - b))); }
+    S.temel.F.forEach(function (f) { PV += f.maliyet * pay(TK.ES[f.id], TK.EF[f.id]); });
+    G.F.forEach(function (f) {
+      var p = pay(G.K.ES[f.id], G.K.EF[f.id]);
+      EV += f.plan * p; AC += f.maliyet * p + (p > 0 ? (f.sikistirma || 0) : 0);
+    });
+    PV = Math.round(PV); EV = Math.round(EV); AC = Math.round(AC);
+    var BAC = topla(S.temel.F, "maliyet");
+    return {T: T, PV: PV, EV: EV, AC: AC, BAC: BAC, CPI: AC ? EV / AC : 1, SPI: PV ? EV / PV : 1};
+  }
+
+  return {KATSAYI_VARSAYILAN: KATSAYI_VARSAYILAN, SECENEK: SECENEK, oncul: oncul, kyy: kyy, sayi: sayi, gecerli: gecerli, topla: topla, bpd: bpd,
+    baslatHata: baslatHata, baslatKontrol: baslatKontrol, denetle: denetle, kararEtki: kararEtki, gerceklesen: gerceklesen, kazanilmis: kazanilmis, para: para};
+})();
+</script>
+<script>
+var G={no:"",kod:"",bilgi:null,deneme:null,i:0,yanit:{},sekme:0,bitis:0,sayac:null,soruSayac:null};
+var m=document.getElementById("m");
+function h(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function anahtar(){return "py-"+G.no+"-"+(G.deneme?G.deneme.n:0);}
+function yukleniyor(t){m.className="";m.innerHTML='<div class="kart"><p>'+h(t||"Yükleniyor…")+'</p></div>';}
+function cagir(ad,args,ok){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){m.insertAdjacentHTML("beforeend",'<p class="hata">Bağlantı hatası. Sayfayı yenileyip yeniden deneyin. ('+h(e&&e.message)+')</p>');});r[ad].apply(r,args);}
+
+function girisEkrani(hata){
+  m.className="";m.innerHTML='<h1>Proje Yönetimi</h1><p class="soluk">Denemeler, oyunlar ve dönem projesi</p><div class="kart">'+
+  '<label for="no">Öğrenci numarası</label><input id="no" inputmode="numeric" autocomplete="off" value="'+h(G.no)+'">'+
+  '<label for="kod">Giriş kodu</label><input id="kod" autocomplete="off" autocapitalize="characters">'+
+  '<button class="ana" id="b">Giriş yap</button>'+(hata?'<p class="hata">'+h(hata)+'</p>':'')+'</div>'+
+  '<p class="soluk">Bu sistemde öğrenci numaranız, adınız, deneme ve oyun sonuçlarınız ile proje dosyanız tutulur. Proje dosyasına yazdığınız metinler, alanlarda geçirdiğiniz süre ve yapıştırma denemeleri de kaydedilir. Veriler yalnızca dersin öğretim üyesinin erişimindedir, yalnızca bu dersin değerlendirmesi için kullanılır ve not itiraz süresi dolduktan sonra silinir.</p>';
+  document.getElementById("b").onclick=function(){G.no=document.getElementById("no").value.trim();G.kod=document.getElementById("kod").value.trim();if(!G.no||!G.kod)return girisEkrani("Numaranızı ve giriş kodunuzu yazın.");yukleniyor("Giriş yapılıyor…");cagir("api_giris",[G.no,G.kod,1],function(r){if(!r.ok)return girisEkrani(r.hata);G.bilgi=r;anaMenu();});};
+}
+function anaEkran(){yukleniyor();cagir("api_giris",[G.no,G.kod],function(r){if(!r.ok)return girisEkrani(r.hata);G.bilgi=r;anaMenu();});}
+function anaMenu(){
+  var b=G.bilgi,s='<h1>'+h(b.ad)+'</h1><p class="soluk">'+h(G.no)+' · '+h(b.ders)+'</p>';
+  if(b.acik)s+='<p class="uyari">Yarım kalan bir denemeniz var; süre işliyor. Denemeler bölümünden hemen dönün.</p>';
+  s+='<div class="menu"><button class="ana" id="mD">Denemeler<small>'+h(b.soruSayisi)+' soru, '+h(b.sure)+' dakika. Sınırsız deneme; nota sayılmaz.</small></button>'+
+  '<button class="ana" id="mO">Oyunlar<small>60 Saniye, Projeyi Teslim Et, Düello ve haftalık lig.</small></button>'+
+  '<button class="ana" id="mP">Projem<small>Kendi projenizi baştan sona yürütün; hatalarınızı anında görün. Nota sayılmaz, istediğiniz kadar yeniden deneyin.</small></button></div>'+
+  '<button id="cik">Çıkış</button>';
+  m.className="";m.innerHTML=s;
+  document.getElementById("mD").onclick=function(){panel();};
+  document.getElementById("mO").onclick=function(){oyunEkrani();};
+  document.getElementById("mP").onclick=projeEkrani;
+  document.getElementById("cik").onclick=function(){G.kod="";G.bilgi=null;girisEkrani();};
+}
+function panel(hata){
+  var b=G.bilgi,s='<h1>'+h(b.ad)+'</h1><p class="soluk">'+h(G.no)+'</p>';
+  if(b.biten.length){s+='<div class="kart"><h2>Sonuçlarınız</h2><p class="soluk">'+b.bitenSayi+' deneme çözdünüz · en yüksek puanınız <b>'+h(b.enIyi)+'</b>'+(b.bitenSayi>10?' · son 10 deneme:':'')+'</p><table>';b.biten.forEach(function(d){s+='<tr><td>Deneme '+d.n+' ('+h(d.tur)+')</td><td><b>'+h(d.puan)+'</b></td></tr>';});s+='</table></div>';}
+  s+='<div class="kart">';
+  if(b.acik){s+='<h2>Yarım kalan denemeniz var</h2><p>Süre işlemeye devam ediyor. Hemen dönün.</p><button class="ana" id="b">Denemeye dön</button>';}
+  else if(b.sonraki===0){s+='<h2>Denemelerinizi tamamladınız</h2><p>Final sınavı sınıfta, kâğıt üzerinde yapılacak.</p>';}
+  else if(!(b.sinifSinavi&&b.sonraki===b.azami)){s+='<h2>Deneme '+b.sonraki+(b.azami?' / '+b.azami:'')+'</h2><p>'+(b.azami?'':'Deneme hakkınız sınırsız ve nota sayılmaz; çalışmak için istediğiniz kadar çözün. ')+b.soruSayisi+' soru, '+b.sure+' dakika. Sorular tek tek gelir, önceki soruya dönülmez. Başladığınızda süre durdurulamaz.</p>'+(b.alistirmaAcik?'<button class="ana" id="b">Denemeyi başlat</button>':'<p class="uyari">Alıştırma denemeleri şu an kapalı.</p>');}
+  else{s+='<h2>Sınav</h2><p>'+b.soruSayisi+' soru, '+b.sure+' dakika. Sınav sınıfta yapılır; kodu tahtadan alın. Sınav sırasında başka sekmeye ya da uygulamaya geçişler kaydedilir.</p><label for="sk">Sınav kodu</label><input id="sk" autocomplete="off" autocapitalize="characters"><button class="ana" id="b">Sınavı başlat</button>';}
+  s+=(hata?'<p class="hata">'+h(hata)+'</p>':'')+'</div>';
+  s+='<button id="geri">Ana ekrana dön</button>';
+  m.innerHTML=s;document.getElementById("geri").onclick=anaMenu;var bt=document.getElementById("b");
+  if(bt)bt.onclick=function(){var sk=document.getElementById("sk");sk=sk?sk.value.trim():"";yukleniyor("Sorular hazırlanıyor…");cagir("api_baslat",[G.no,G.kod,sk],function(r){if(!r.ok){return cagir("api_giris",[G.no,G.kod],function(x){if(x.ok)G.bilgi=x;panel(r.hata);});}basla(r);});};
+}
+function basla(r){
+  G.deneme=r;G.i=0;G.yanit={};G.sekme=0;G.bitis=Date.now()+r.kalanMs;
+  try{var k=JSON.parse(localStorage.getItem(anahtar())||"null");if(k){G.i=Math.min(k.i||0,r.sorular.length-1);G.yanit=k.yanit||{};G.sekme=k.sekme||0;}}catch(e){}
+  clearInterval(G.sayac);G.sayac=setInterval(tik,500);soru();
+}
+function kaydet(){try{localStorage.setItem(anahtar(),JSON.stringify({i:G.i,yanit:G.yanit,sekme:G.sekme}));}catch(e){}}
+function tik(){
+  var k=Math.max(0,G.bitis-Date.now()),e=document.getElementById("saat");
+  if(e){var s=Math.ceil(k/1000);e.textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);e.className="saat"+(s<=60?" az":"");}
+  if(k<=0)bitir();
+}
+function soru(){
+  var d=G.deneme,q=d.sorular[G.i],son=G.i===d.sorular.length-1,sec=G.yanit[q.id]||"";
+  var s='<div class="ust"><span>Soru '+(G.i+1)+' / '+d.sorular.length+'</span><span id="saat" class="saat"></span></div><div class="cubuk"><i style="width:'+Math.round(100*G.i/d.sorular.length)+'%"></i></div>'+
+  '<div class="kart"><p class="soluk">'+(q.tur==="Boşluk doldurma"?"Boşluğa gelecek ifadeyi seçin":"Doğru yanıtı seçin")+'</p><h2>'+h(q.soru)+'</h2>';
+  q.o.forEach(function(o,j){s+='<button class="sec'+(o===sec?" s":"")+'" data-j="'+j+'">'+h(o)+'</button>';});
+  s+='<button class="ana" id="ileri">'+(son?"Bitir ve gönder":"Sonraki soru")+'</button><p class="soluk" id="sb"></p></div>';
+  m.innerHTML=s;tik();window.scrollTo(0,0);
+  Array.prototype.forEach.call(m.querySelectorAll(".sec"),function(b){b.onclick=function(){G.yanit[q.id]=q.o[+b.dataset.j];kaydet();Array.prototype.forEach.call(m.querySelectorAll(".sec"),function(x){x.className="sec";});b.className="sec s";};});
+  document.getElementById("ileri").onclick=ileri;
+  clearInterval(G.soruSayac);
+  if(d.soruBasina>0){var kalan=d.soruBasina;var yaz=function(){var e=document.getElementById("sb");if(e)e.textContent="Bu soru için kalan süre: "+kalan+" sn";};yaz();G.soruSayac=setInterval(function(){kalan--;yaz();if(kalan<=0)ileri();},1000);}
+}
+function ileri(){clearInterval(G.soruSayac);if(G.i>=G.deneme.sorular.length-1)return bitir();G.i++;kaydet();soru();}
+var gonderildi=false;
+function bitir(){
+  if(gonderildi)return;gonderildi=true;clearInterval(G.sayac);clearInterval(G.soruSayac);yukleniyor("Yanıtlarınız gönderiliyor. Sayfayı kapatmayın…");
+  var r=google.script.run.withSuccessHandler(function(x){if(!x.ok){gonderildi=false;m.innerHTML='<div class="kart"><p class="hata">'+h(x.hata)+'</p></div>';return;}try{localStorage.removeItem(anahtar());}catch(e){}rapor(x);})
+  .withFailureHandler(function(){gonderildi=false;m.innerHTML='<div class="kart"><p class="hata">Yanıtlar gönderilemedi. Bağlantınızı kontrol edin; yanıtlarınız telefonunuzda saklı.</p><button class="ana" id="t">Yeniden gönder</button></div>';document.getElementById("t").onclick=bitir;});
+  r.api_bitir(G.no,G.kod,G.yanit,G.sekme);
+}
+function rapor(x){
+  var s='<h1>Deneme '+x.n+' tamamlandı</h1><div class="kart"><div class="puan">'+x.puan+'</div><p>'+x.dogru+' / '+x.toplam+' doğru</p></div><div class="kart"><h2>Tekrar bakmanız gereken bölümler</h2>';
+  s+=x.tekrar.length?'<ul>'+x.tekrar.map(function(t){return'<li>'+h(t)+'</li>';}).join("")+'</ul><p class="soluk">Bu bölümleri ders sitesindeki haftalık çalışma sayfalarından yeniden okuyun.</p>':'<p>Tüm soruları doğru yanıtladınız.</p>';
+  s+='</div><div class="kart"><p>'+(x.kalan<0?'İstediğiniz kadar yeni deneme çözebilirsiniz. Her denemede önce henüz görmediğiniz sorular gelir.':x.kalan>0?((x.kalan===1&&x.sinifSinavi)?'Sırada sınıfta yapılacak sınav var.':'Kalan deneme sayınız: '+x.kalan+'. Bir sonraki denemede farklı sorular gelir.'):'Denemelerinizi tamamladınız. Final sınavı sınıfta, kâğıt üzerinde yapılacak.')+'</p><button id="p">Denemelere dön</button></div>';
+  m.innerHTML=s;document.getElementById("p").onclick=function(){gonderildi=false;G.deneme=null;yukleniyor();cagir("api_giris",[G.no,G.kod],function(r){if(!r.ok)return girisEkrani(r.hata);G.bilgi=r;panel();});};
+}
+// ---------------- OYUN MODU ----------------
+var IYI=["Kritik yol sizden yana.","Paydaşlar ayakta alkışlıyor.","Gantt şemasında bir çubuk daha yeşile döndü.","CPI birin üstünde, keyfiniz yerinde.","Sprint hedefi tamam; Scrum Master gülümsedi.","Bu yanıtta hiç bolluk yok, tam isabet.","Müşteri ilk kez kapsam eklemeden teşekkür etti."];
+var KOTU=["Kapsam kaydı, yanıt da kaydı.","Bu yanıt risk kaydına işlendi.","Müşteri 'küçük bir değişiklik' istedi gibi oldu.","Toplantı bir saat daha uzadı.","Değişiklik kontrol kurulu bunu onaylamadı.","Bolluğunuz bitti; artık kritik yoldasınız.","Proje yöneticisi derin bir nefes aldı."];
+var O={ad:"",sorular:[],i:0,cevap:[],seri:0,puan:0,can:3,isik:0,t0:0,bitis:0,sayac:null,duelloId:null,kilit:false,bitti:false};
+function rastgele(a){return a[Math.floor(Math.random()*a.length)];}
+function oyunEkrani(hata){
+  yukleniyor("Oyunlar yükleniyor…");
+  cagir("api_oyunBilgi",[G.no,G.kod],function(r){
+    if(!r.ok)return girisEkrani(r.hata);
+    var s='<h1>Oyunlar</h1>';
+    if(typeof hata==="string")s+='<p class="hata">'+h(hata)+'</p>';
+    if(!r.acik){m.innerHTML=s+'<div class="kart"><p>Oyunlar şu an kapalı.</p><button id="geri">Ana ekrana dön</button></div>';document.getElementById("geri").onclick=anaEkran;return;}
+    if(!r.rumuz){m.innerHTML=s+'<div class="kart"><h2>Önce bir rumuz seçin</h2><p class="soluk">Lig tablosunda adınız değil rumuzunuz görünür. 3–16 karakter. Uygunsuz rumuzlar silinir.</p><label for="ru">Rumuz</label><input id="ru" maxlength="16" autocomplete="off"><button class="ana" id="rk">Kaydet</button><button id="geri">Ana ekrana dön</button></div>';
+      document.getElementById("geri").onclick=anaEkran;
+      document.getElementById("rk").onclick=function(){var v=document.getElementById("ru").value.trim();yukleniyor();cagir("api_rumuz",[G.no,G.kod,v],function(x){oyunEkrani(x.ok?null:x.hata);});};return;}
+    s+='<p class="soluk">Rumuzunuz: <b>'+h(r.rumuz)+'</b></p><div class="kart"><h2>Son 7 günün ligi</h2>';
+    if(r.lig.ilk.length){s+='<table>';r.lig.ilk.forEach(function(x,i){s+='<tr><td>'+(i+1)+'.</td><td>'+(x.ben?'<b>'+h(x.rumuz)+' (siz)</b>':h(x.rumuz))+'</td><td><b>'+x.puan+'</b></td></tr>';});s+='</table><p class="soluk">'+(r.lig.sira?'Sıranız: '+r.lig.sira+' / '+r.lig.katilan+' · Puanınız: '+r.lig.puan:'Henüz ligde değilsiniz; bir oyun oynayın.')+'</p>';}
+    else s+='<p>Lig boş. İlk puanı siz alın.</p>';
+    s+='<p class="soluk">Lig puanı: her oyunda en iyi üç skorunuz ve düello galibiyeti başına 50 puan.</p></div>';
+    s+='<div class="kart"><h2>60 Saniye</h2><p>Bir dakikada kaç doğru? Art arda doğrular puanı katlar.</p><button class="ana" data-o="60 Saniye">Oyna</button></div>';
+    s+='<div class="kart"><h2>Projeyi Teslim Et</h2><p>Her doğru yanıt bir iş paketini tamamlar; yirmi iş paketi bitince proje teslim edilir. Her yanlış yedek akçeden yer; üç yanlışta bütçe biter, proje iptal olur.</p><button class="ana" data-o="Projeyi Teslim Et">Oyna</button></div>';
+    s+='<div class="kart"><h2>Düello</h2><p>Bir arkadaşınıza meydan okuyun: ikiniz de aynı 7 soruyu çözersiniz.</p>';
+    r.bekleyen.forEach(function(b){s+='<div class="uyari"><b>'+h(b.kimden)+'</b> size meydan okudu.<button class="ana" data-d="'+h(b.id)+'">Kabul et ve oyna</button></div>';});
+    if(r.rakipler.length){s+='<label for="rakip">Rakip</label><select id="rakip">'+r.rakipler.map(function(x){return'<option>'+h(x)+'</option>';}).join("")+'</select><button class="ana" id="mo">Meydan oku</button>';}
+    else s+='<p class="soluk">Henüz rumuz seçmiş başka öğrenci yok.</p>';
+    if(r.sonuc.length){s+='<table style="margin-top:12px">';r.sonuc.forEach(function(x){s+='<tr><td>'+h(x.rakip)+'</td><td>'+h(x.benim)+' – '+h(x.onun)+'</td><td><b>'+h(x.sonuc)+'</b></td></tr>';});s+='</table>';}
+    s+='</div><button id="geri">Ana ekrana dön</button>';
+    m.innerHTML=s;
+    document.getElementById("geri").onclick=anaEkran;
+    Array.prototype.forEach.call(m.querySelectorAll("[data-o]"),function(b){b.onclick=function(){oyunBaslat(b.dataset.o,null);};});
+    Array.prototype.forEach.call(m.querySelectorAll("[data-d]"),function(b){b.onclick=function(){oyunBaslat("Düello",{id:b.dataset.d});};});
+    var mo=document.getElementById("mo");if(mo)mo.onclick=function(){oyunBaslat("Düello",{rakip:document.getElementById("rakip").value});};
+  });
+}
+function oyunBaslat(ad,arg){
+  yukleniyor("Sorular geliyor…");
+  cagir("api_oyunBaslat",[G.no,G.kod,ad,arg],function(r){
+    if(!r.ok)return oyunEkrani(r.hata);
+    O={ad:ad,sorular:r.sorular,i:0,cevap:[],seri:0,puan:0,can:3,isik:0,t0:0,bitis:Date.now()+60000,sayac:null,duelloId:r.duelloId||null,kilit:false,bitti:false};
+    if(ad==="60 Saniye")O.sayac=setInterval(function(){var e=document.getElementById("os");var k=Math.max(0,Math.ceil((O.bitis-Date.now())/1000));if(e){e.textContent=k+" sn";e.className="saat"+(k<=10?" az":"");}if(k<=0)oyunBitir();},250);
+    oyunSoru("");
+  });
+}
+function oyunUst(){
+  if(O.ad==="60 Saniye")return'<div class="ust"><span>Puan <b>'+O.puan+'</b> · Seri ×'+Math.min(Math.max(O.seri,1),5)+'</span><span id="os" class="saat"></span></div>';
+  if(O.ad==="Projeyi Teslim Et"){var g='';for(var k=0;k<20;k++)g+='<i class="'+(k<O.isik?'a':'')+'"></i>';return'<div class="ust"><span>Tamamlanan iş paketi <b>'+O.isik+' / 20</b></span><span>Yedek akçe <span class="can">'+"■■■".slice(0,O.can)+"□□□".slice(0,3-O.can)+'</span></span></div><div class="izgara">'+g+'</div>';}
+  return'<div class="ust"><span>Düello · Soru '+(O.i+1)+' / '+O.sorular.length+'</span><span>Doğru <b>'+O.cevap.filter(function(c){return c.ok;}).length+'</b></span></div>';
+}
+function oyunSoru(laf,sinif){
+  if(O.bitti)return;
+  if(O.i>=O.sorular.length)return oyunBitir();
+  var q=O.sorular[O.i],s=oyunUst()+'<div class="kart"><h2>'+h(q.soru)+'</h2>';
+  q.o.forEach(function(o,j){s+='<button class="sec" data-j="'+j+'">'+h(o)+'</button>';});
+  s+='<p class="laf '+(sinif||"")+'">'+h(laf||"")+'</p></div>';
+  m.innerHTML=s;O.t0=Date.now();O.kilit=false;
+  Array.prototype.forEach.call(m.querySelectorAll(".sec"),function(b){b.onclick=function(){oyunYanit(q,+b.dataset.j,b);};});
+}
+function oyunYanit(q,j,b){
+  if(O.kilit||O.bitti)return;O.kilit=true;
+  var y=q.o[j],ok=y===q.d;O.cevap.push({id:q.id,y:y,ms:Date.now()-O.t0,ok:ok});
+  b.className="sec "+(ok?"dg":"yn");
+  if(!ok)Array.prototype.forEach.call(m.querySelectorAll(".sec"),function(x){if(q.o[+x.dataset.j]===q.d)x.className="sec dg";});
+  if(ok){O.seri++;if(O.ad==="60 Saniye")O.puan+=10*Math.min(O.seri,5);if(O.ad==="Projeyi Teslim Et")O.isik++;}else{O.seri=0;if(O.ad==="Projeyi Teslim Et")O.can--;}
+  var laf=ok?(O.seri>=3?"Seri bağlandınız: "+O.seri+" doğru üst üste. ":"")+rastgele(IYI):rastgele(KOTU);
+  O.i++;
+  setTimeout(function(){
+    if(O.ad==="Projeyi Teslim Et"&&(O.can<=0||O.isik>=20))return oyunBitir();
+    oyunSoru(laf,ok?"i":"k");
+  },ok?450:1100);
+}
+function oyunBitir(){
+  if(O.bitti)return;O.bitti=true;clearInterval(O.sayac);yukleniyor("Puanınız hesaplanıyor…");
+  var c=O.cevap.map(function(x){return{id:x.id,y:x.y,ms:x.ms};});
+  cagir("api_oyunBitir",[G.no,G.kod,O.ad,c,O.duelloId],function(r){
+    if(!r.ok)return oyunEkrani(r.hata);
+    var s='<h1>'+h(r.oyun)+'</h1><div class="kart"><div class="puan">'+r.puan+'</div><p>'+r.dogru+' / '+r.toplam+' doğru</p>';
+    if(r.oyun==="Projeyi Teslim Et")s+='<p><b>'+(r.isik>=20?"Proje zamanında teslim edildi. Müşteri pastayı kesti ve hiç kapsam eklemedi.":(r.can<=0?"Yedek akçe tükendi; proje bir 'öğrenilen dersler' toplantısına dönüştü.":"Sorular bitti; proje yüzde doksanda kaldı. Her projede olduğu gibi."))+'</b></p>';
+    if(r.oyun==="60 Saniye")s+='<p><b>'+(r.puan>=300?"Bu hızla kritik yolu tek başınıza kısaltırsınız.":(r.puan>=120?"Fena değil; bolluğu olan bir faaliyet kadar rahatsınız.":"Isınma turuydu; ilk sprintler hep böyle geçer."))+'</b></p>';
+    if(r.duello)s+='<p><b>'+(r.duello.bekliyor?h(r.duello.rakip)+" oynayınca sonuç belli olacak.":h(r.duello.rakip)+": "+h(r.duello.onun)+" puan. "+h(r.duello.sonuc)+".")+'</b></p>';
+    s+='</div><div class="kart"><p>'+(r.lig.sira?'Ligde sıranız: <b>'+r.lig.sira+' / '+r.lig.katilan+'</b> · Lig puanınız: <b>'+r.lig.puan+'</b>':'Lig puanınız düello sonuçlanınca güncellenir.')+'</p><button class="ana" id="yo">Oyunlara dön</button></div>';
+    m.innerHTML=s;document.getElementById("yo").onclick=function(){oyunEkrani();};
+  });
+}
+// ---------------- PROJEM ----------------
+// Kayıt sunucudadır. Tarayıcıda yalnızca yazılmakta olan taslağın yedeği ve alan süreleri tutulur.
+var PJ={d:null,t:null,log:{},gor:1,okuma:false,zaman:null,odak:null,son:""};
+var PJ_ASAMA=["","Başlat","Planla","Yürüt","İzle","Kapat"],PJ_HARF="ABCDEFGHIJ".split("");
+function pjBos(){return{baslat:{ad:"",sorun:"",hedef:""},paydas:[0,1,2,3].map(function(){return{ad:"",guc:"yuksek",ilgi:"yuksek",beklenti:""};}),
+  kapsam:{ic:["","","","",""],dis:["","",""]},faaliyet:PJ_HARF.map(function(x){return{id:x,ad:"",onc:"",sure:"",maliyet:""};}),
+  risk:[0,1,2].map(function(){return{ad:"",o:"",e:"",onlem:""};}),yedek:"",
+  yurut:{karar:[0,1,2].map(function(){return{sec:"",gerekce:""};})},izle:{cpi:"",spi:"",yorum:""},kapat:{fark:"",ders:""}};}
+function pjAnahtar(k){return "py-proje-"+k+"-"+G.no;}
+function pjYedekle(){try{localStorage.setItem(pjAnahtar("taslak"),JSON.stringify(PJ.t));localStorage.setItem(pjAnahtar("log"),JSON.stringify(PJ.log));}catch(e){}}
+function pjBirlestir(hedef,kaynak){if(!kaynak||typeof kaynak!=="object")return hedef;Object.keys(hedef).forEach(function(k){
+  if(!(k in kaynak))return;var h1=hedef[k],k1=kaynak[k];
+  if(Array.isArray(h1)&&Array.isArray(k1))h1.forEach(function(x,i){if(x&&typeof x==="object")pjBirlestir(x,k1[i]);else if(k1[i]!=null)h1[i]=String(k1[i]);});
+  else if(h1&&typeof h1==="object")pjBirlestir(h1,k1);else if(k1!=null)hedef[k]=String(k1);});return hedef;}
+function pjAl(yol){return yol.split(".").reduce(function(o,a){return o==null?"":o[a];},PJ.t);}
+function pjKoy(yol,d){var p=yol.split("."),s=p.pop();p.reduce(function(o,a){return o[a];},PJ.t)[s]=d;}
+function pjS(){var d=PJ.d,t=PJ.t;return{param:d.param,katsayi:d.katsayi,baslat:t.baslat,paydas:t.paydas,kapsam:t.kapsam,faaliyet:t.faaliyet,risk:t.risk,yedek:t.yedek,
+  temel:d.temel,yurut:{olay:d.olay,karar:d.karar}};}
+function pjDis(){return PJ.okuma?" disabled":"";}
+function pjMetin(yol,etiket,ip,max){max=max||300;var v=String(pjAl(yol)||"");
+  return'<label for="'+yol+'">'+etiket+'</label><textarea id="'+yol+'" data-k="'+yol+'" maxlength="'+max+'" placeholder="'+h(ip||"")+'"'+pjDis()+'>'+h(v)+'</textarea><div class="pj-say" data-say="'+yol+'">'+v.length+' / '+max+'</div>';}
+function pjKutu(yol,ip,tur,ek){return'<input type="'+(tur==="number"?"number":"text")+'" data-k="'+yol+'" value="'+h(pjAl(yol))+'" placeholder="'+h(ip||"")+'" aria-label="'+h(ip||yol)+'"'+(tur==="number"?' min="0" inputmode="numeric"':' maxlength="80"')+(ek||"")+pjDis()+'>';}
+function pjSecim(yol,sec){return'<select data-k="'+yol+'" aria-label="'+h(yol)+'"'+pjDis()+'>'+sec.map(function(s){return'<option value="'+s[0]+'"'+(pjAl(yol)===s[0]?" selected":"")+'>'+s[1]+'</option>';}).join("")+'</select>';}
+function pjKisit(){var p=PJ.d.param;return'<div class="pj-olc"><div><b>'+PY.para(p.tavan)+'</b><span>Bütçe tavanınız</span></div><div><b>'+p.sinir+' hafta</b><span>Süre sınırınız</span></div></div>';}
+
+function projeEkrani(){
+  yukleniyor("Projeniz yükleniyor…");
+  cagir("api_projeBilgi",[G.no,G.kod],function(r){
+    if(!r.ok)return girisEkrani(r.hata);
+    if(!r.acik){m.className="";m.innerHTML='<h1>Projem</h1><div class="kart"><p>Proje uygulaması şu an kapalı.</p><button id="geri">Ana ekrana dön</button></div>';document.getElementById("geri").onclick=anaEkran;return;}
+    PJ.d=r.durum;PJ.t=pjBos();
+    try{PJ.log=JSON.parse(localStorage.getItem(pjAnahtar("log"))||"{}")||{};}catch(e){PJ.log={};}
+    pjBirlestir(PJ.t,r.durum.taslak);
+    if(!r.durum.kilit){try{pjBirlestir(PJ.t,JSON.parse(localStorage.getItem(pjAnahtar("taslak"))||"null"));}catch(e){}}
+    else{try{var y=JSON.parse(localStorage.getItem(pjAnahtar("taslak"))||"null");if(y){pjBirlestir(PJ.t.yurut,y.yurut);pjBirlestir(PJ.t.izle,y.izle);pjBirlestir(PJ.t.kapat,y.kapat);}}catch(e){}}
+    var d=PJ.d;(d.karar||[]).forEach(function(k,i){PJ.t.yurut.karar[i]={sec:k.sec,gerekce:k.gerekce};});
+    if(d.izle&&d.izle.tamam){PJ.t.izle={cpi:d.izle.cpi,spi:d.izle.spi,yorum:d.izle.yorum};}
+    if(d.kapat)PJ.t.kapat={fark:d.kapat.fark,ders:d.kapat.ders};
+    PJ.gor=Math.min(Math.max(d.asama,1),5);pjCiz();
+  });
+}
+function pjCiz(){
+  var d=PJ.d,s='<div class="pj-adim">';
+  for(var n=1;n<=5;n++)s+='<button data-pg="'+n+'"'+(n===PJ.gor?' aria-current="step"':'')+(n>d.asama?" disabled":"")+' class="'+(n<d.asama?"bitti":"")+'">'+n+". "+PJ_ASAMA[n]+'</button>';
+  s+='</div>';
+  PJ.okuma=false;
+  if(PJ.gor===1)s+=pjBaslat();else if(PJ.gor===2)s+=pjPlanla();else if(PJ.gor===3)s+=pjYurut();else if(PJ.gor===4)s+=pjIzle();else s+=pjKapat();
+  PJ.okuma=false;
+  s+='<p class="soluk" id="pjDurum">'+h(PJ.son)+'</p><div class="pj-dugme"><button id="pjGeri">Ana ekrana dön</button>'+(d.kilit?(d.teslim?'':'<button data-is="sifirla">Baştan dene</button>'):'<button id="pjDisa">Yedek dosyası indir</button><button id="pjIce">Yedekten yükle</button><input type="file" id="pjDosya" accept=".json" hidden>')+'</div><div id="pjToast" role="status" aria-live="polite"></div>';
+  m.className="genis";m.innerHTML=s;window.scrollTo(0,0);
+  document.getElementById("pjGeri").onclick=function(){pjKaydetSimdi();m.className="";anaEkran();};
+  if(!d.kilit){document.getElementById("pjDisa").onclick=pjDisaAktar;document.getElementById("pjIce").onclick=function(){document.getElementById("pjDosya").click();};document.getElementById("pjDosya").onchange=pjIceAktar;}
+  Array.prototype.forEach.call(m.querySelectorAll("[data-pg]"),function(b){b.onclick=function(){PJ.gor=+b.dataset.pg;pjCiz();};});
+  Array.prototype.forEach.call(m.querySelectorAll("[data-is]"),function(b){b.onclick=function(){pjIs(b.dataset.is,b);};});
+  if(PJ.gor===1){pjStrateji();pjBasGuncelle();}
+  if(PJ.gor===2)pjPlanGuncelle();
+}
+function pjToast(t){var e=document.getElementById("pjToast");if(!e)return;e.textContent=t;e.className="goster";clearTimeout(PJ.tz);PJ.tz=setTimeout(function(){e.className="";},2600);}
+function pjBaslat(){
+  PJ.okuma=!!PJ.d.kilit;
+  var s='<p class="pj-ust">Aşama 1</p><h1>Başlat</h1><p class="soluk">Projeyi neden yaptığınızı ve kimi etkilediğini tanımlayın. Enerji alanında, kendi seçtiğiniz bir proje olsun. Ders notu: Hafta 3 ve 4.</p>'+pjKisit()+
+  '<label for="baslat.ad">Proje adı</label>'+pjKutu("baslat.ad","Örn. Fakülte binasına çatı güneş enerjisi santrali","text",' id="baslat.ad"')+
+  pjMetin("baslat.sorun","Çözülecek sorun <small>— kimin, hangi sorunu, bugün neye mal oluyor?</small>","Sorunu ölçülebilir bir göstergeyle yazın. En az 40 karakter.")+
+  pjMetin("baslat.hedef","SMART hedef <small>— belirli, ölçülebilir, ulaşılabilir, ilgili, süreli</small>","Tek cümle: neyi, ne kadar, ne zamana kadar? En az 40 karakter.")+
+  '<h2 class="pj-h2">Paydaşlar</h2><p class="soluk">Dört paydaş girin; güç ve ilgi düzeyine göre yönetim stratejisi kendiliğinden görünür.</p><div class="pj-sat p pj-bas"><span>Paydaş</span><span>Güç</span><span>İlgi</span><span>Beklentisi</span></div>';
+  PJ.t.paydas.forEach(function(p,i){var y=[["yuksek","Yüksek"],["dusuk","Düşük"]];
+    s+='<div class="pj-sat p">'+pjKutu("paydas."+i+".ad","Paydaş "+(i+1))+pjSecim("paydas."+i+".guc",y)+pjSecim("paydas."+i+".ilgi",y)+pjKutu("paydas."+i+".beklenti","Beklentisi")+'</div><div class="pj-say"><span class="pj-rozet" data-strateji="'+i+'"></span></div>';});
+  s+='<h2 class="pj-h2">Anında kontrol</h2><div id="pjBasKontrol"></div>';
+  s+=PJ.d.kilit?'<button class="ana" data-is="git2">Plana git</button>':'<button class="ana" data-is="baslat">Kaydet ve planlamaya geç</button>';
+  PJ.okuma=false;return s;
+}
+function pjListe(D){return'<ul class="pj-dnt">'+D.hata.map(function(x){return'<li class="h">✖ '+h(x)+'</li>';}).join("")+D.uyari.map(function(x){return'<li class="u">⚠ '+h(x)+'</li>';}).join("")+D.tamam.map(function(x){return'<li class="t">✔ '+h(x)+'</li>';}).join("")+'</ul>';}
+function pjBasGuncelle(){var e=document.getElementById("pjBasKontrol");if(!e)return;var D=PY.baslatKontrol(pjS());e.innerHTML=(D.hata.length+D.uyari.length+D.tamam.length)?pjListe(D):'<p class="soluk">Yazdıkça burada geri bildirim göreceksiniz.</p>';}
+function pjStrateji(){PJ.t.paydas.forEach(function(p,i){var e=m.querySelector('[data-strateji="'+i+'"]');if(e)e.textContent=p.guc==="yuksek"?(p.ilgi==="yuksek"?"Yakından yönet":"Memnun tut"):(p.ilgi==="yuksek"?"Bilgilendir":"İzle");});}
+function pjPlanla(){
+  PJ.okuma=!!PJ.d.kilit;
+  var s='<p class="pj-ust">Aşama 2</p><h1>Planla</h1><p class="soluk">Kapsamı, takvimi, bütçeyi ve riskleri belirleyin. Tablo doldukça kritik yol ve Gantt şeması kendiliğinden hesaplanır. Ders notu: Hafta 5–9.</p>'+pjKisit()+
+  '<h2 class="pj-h2">Kapsam</h2><div class="kart"><span class="pj-bas">Kapsam içi (en az 3)</span>';
+  PJ.t.kapsam.ic.forEach(function(_,i){s+=pjKutu("kapsam.ic."+i,"Kapsam içi "+(i+1));});
+  s+='<span class="pj-bas">Kapsam dışı (en az 2)</span>';PJ.t.kapsam.dis.forEach(function(_,i){s+=pjKutu("kapsam.dis."+i,"Kapsam dışı "+(i+1));});
+  s+='</div><h2 class="pj-h2">Faaliyetler</h2><p class="soluk">En az 6, en çok 10 faaliyet. Öncül sütununa, o faaliyet başlamadan bitmesi gereken faaliyetlerin harfini yazın (örn. <code>A,C</code>). Süre hafta, maliyet TL.</p>'+
+  '<details><summary>Örnek: çatı GES projesinin ilk dört satırı</summary><div class="pj-kaydir"><table><tr><th>Kod</th><th>Faaliyet</th><th>Öncül</th><th>Süre</th><th>Maliyet</th></tr><tr><td>A</td><td>Fizibilite ve çatı etüdü</td><td>—</td><td>3</td><td>60.000</td></tr><tr><td>B</td><td>Çağrı mektubu ve izin başvurusu</td><td>A</td><td>4</td><td>25.000</td></tr><tr><td>C</td><td>Panel ve evirici satın alma</td><td>A</td><td>5</td><td>420.000</td></tr><tr><td>D</td><td>Taşıyıcı sistem montajı</td><td>B,C</td><td>3</td><td>90.000</td></tr></table></div><p class="soluk">Örnek yalnızca biçimi gösterir; kendi projenizi yazın.</p></details>'+
+  '<div class="pj-sat f pj-bas"><span>Kod</span><span>Faaliyet</span><span>Öncül</span><span>Süre</span><span>Maliyet</span></div>';
+  PJ.t.faaliyet.forEach(function(f,i){s+='<div class="pj-sat f"><span class="pj-kod">'+f.id+'</span><span class="pj-ad">'+pjKutu("faaliyet."+i+".ad","Faaliyet "+f.id)+'</span>'+pjKutu("faaliyet."+i+".onc","Öncül")+pjKutu("faaliyet."+i+".sure","Hafta","number")+pjKutu("faaliyet."+i+".maliyet","TL","number")+'</div>';});
+  s+='<div id="pjTakvim"></div><h2 class="pj-h2">Riskler ve yedek akçe</h2><p class="soluk">Üç risk girin. Beklenen parasal değer = olasılık × etki. Yedek akçeyi buna bakarak kendiniz belirleyin.</p><div class="pj-sat r pj-bas"><span>Risk</span><span>Olasılık %</span><span>Etki TL</span><span>Önlem</span></div>';
+  PJ.t.risk.forEach(function(_,i){s+='<div class="pj-sat r">'+pjKutu("risk."+i+".ad","Risk "+(i+1))+pjKutu("risk."+i+".o","%","number")+pjKutu("risk."+i+".e","TL","number")+pjKutu("risk."+i+".onlem","Önlem")+'</div>';});
+  s+='<label for="yedek">Yedek akçe (TL)</label>'+pjKutu("yedek","TL","number",' id="yedek"')+'<div id="pjDenetim"></div>';
+  s+=PJ.d.kilit?'<p class="pj-rozet">Plan kilitlendi: '+new Date(PJ.d.kilit).toLocaleString("tr-TR")+'</p><button class="ana" data-is="git3">Yürütmeye git</button>'
+    :'<button class="ana" data-is="kilit" id="pjKilit">Planı kilitle ve yürütmeye geç</button><p class="soluk">Kilitledikten sonra plan değiştirilemez; olaylar bu plana göre sunucuda üretilir.</p>';
+  PJ.okuma=false;return s;
+}
+function pjTablo(F,K){return'<div class="pj-kaydir"><table class="pj-t"><tr><th>Kod</th><th>Faaliyet</th><th>Süre</th><th>EB</th><th>EBt</th><th>GB</th><th>GBt</th><th>Bolluk</th></tr>'+F.map(function(f){
+  return'<tr class="'+(K.bol[f.id]===0?"kr":"")+'"><td>'+f.id+'</td><td>'+h(f.ad)+'</td><td>'+f.sure+'</td><td>'+K.ES[f.id]+'</td><td>'+K.EF[f.id]+'</td><td>'+K.LS[f.id]+'</td><td>'+K.LF[f.id]+'</td><td>'+K.bol[f.id]+'</td></tr>';}).join("")+
+  '</table></div><p class="soluk">EB/EBt: en erken başlama ve bitiş. GB/GBt: en geç başlama ve bitiş. Renkli satırlar kritik yoldadır.</p>';}
+function pjGantt(F,K,T,golge){
+  var w=720,sol=34,sat=26,ust=22,H=ust+F.length*sat+8,top=Math.max(K.sure,golge?golge.sure:0,1),x=function(t){return sol+t/top*(w-sol-8);};
+  var s='<svg class="pj-gantt" viewBox="0 0 '+w+' '+H+'" role="img" aria-label="Gantt şeması">';
+  for(var t=0;t<=top;t+=Math.max(1,Math.ceil(top/12)))s+='<line x1="'+x(t)+'" y1="'+(ust-4)+'" x2="'+x(t)+'" y2="'+H+'" stroke="#d9e0dd"/><text x="'+x(t)+'" y="12" font-size="10" text-anchor="middle" fill="#5b6b70">'+t+'</text>';
+  F.forEach(function(f,i){var y=ust+i*sat;s+='<text x="4" y="'+(y+15)+'" font-size="12" fill="#14232b">'+f.id+'</text>';
+    if(golge&&golge.ES[f.id]!=null)s+='<rect x="'+x(golge.ES[f.id])+'" y="'+(y+15)+'" width="'+Math.max(2,x(golge.EF[f.id])-x(golge.ES[f.id]))+'" height="5" rx="2" fill="#5b6b70" opacity=".55"/>';
+    s+='<rect x="'+x(K.ES[f.id])+'" y="'+(y+3)+'" width="'+Math.max(2,x(K.EF[f.id])-x(K.ES[f.id]))+'" height="'+(golge?11:16)+'" rx="3" fill="'+(K.bol[f.id]===0?"#b98216":"#0e4a57")+'"/>';});
+  if(T!=null)s+='<line x1="'+x(T)+'" y1="'+(ust-4)+'" x2="'+x(T)+'" y2="'+H+'" stroke="#b03a2e" stroke-width="2" stroke-dasharray="4 3"/>';
+  return s+'</svg>';}
+function pjPlanGuncelle(){
+  var D=PY.denetle(pjS()),t=document.getElementById("pjTakvim"),dn=document.getElementById("pjDenetim");
+  if(t)t.innerHTML=D.K&&D.K.ok&&D.F.length?'<div class="pj-olc"><div><b>'+D.K.sure+' hafta</b><span>Toplam süre</span></div><div><b>'+D.K.kritik.join(" → ")+'</b><span>Kritik yol</span></div><div><b>'+PY.para(D.maliyet)+'</b><span>Faaliyet maliyeti</span></div></div>'+pjTablo(D.F,D.K)+pjGantt(D.F,D.K):"";
+  if(dn)dn.innerHTML='<h2 class="pj-h2">Anında kontrol</h2><div class="pj-olc"><div><b>'+PY.para(D.bpd)+'</b><span>Risklerin beklenen parasal değeri</span></div><div><b>'+PY.para(D.maliyet+PY.sayi(PJ.t.yedek))+'</b><span>Maliyet + yedek akçe</span></div></div>'+pjListe(D)+
+    (D.hata.length?'<p class="soluk">✖ işaretli maddeler giderilmeden plan kilitlenemez. ⚠ işaretliler uyarıdır; kilitlemeyi engellemez ama düşünmeye değer.</p>':'');
+  var b=document.getElementById("pjKilit");if(b)b.disabled=D.hata.length>0;return D;}
+function pjOlayMetni(o){
+  var mm={};PJ.d.temel.F.forEach(function(f){mm[f.id]=f;});var oran=PJ.d.katsayi.SikistirmaOrani;
+  if(o.tur==="gecikme")return{b:"Gecikme",t:"<b>"+o.hedef+" · "+h(mm[o.hedef].ad)+"</b> faaliyeti "+o.hafta+" hafta gecikecek. Bu faaliyet kritik yolunuzda.",
+    s:[["kabul","Gecikmeyi kabul et. Faaliyet "+o.hafta+" hafta uzar; maliyet değişmez."],["sikistir","Sıkıştır. Ek kaynakla gecikmeyi kapat; bedeli "+PY.para(o.hafta*oran*mm[o.hedef].maliyet)+" (hafta başına faaliyet maliyetinin %"+Math.round(oran*100)+"'i)."]]};
+  if(o.tur==="maliyet"){var a=mm[o.hedef].maliyet*o.oran/100;return{b:"Maliyet artışı",t:"<b>"+o.hedef+" · "+h(mm[o.hedef].ad)+"</b> faaliyetinin maliyeti %"+o.oran+" arttı ("+PY.para(a)+").",
+    s:[["yedek","Yedek akçeden karşıla. Proje bütçesi değişmez."],["ekbutce","Müşteriden ek bütçe iste. Proje bütçesi "+PY.para(a)+" artar, müşteri memnuniyeti düşer."]]};}
+  return{b:"Kapsam talebi",t:"Müşteri projeye ek bir iş istiyor: süresi "+o.sure+" hafta, maliyeti "+PY.para(o.maliyet)+". "+o.onc+" faaliyetinden sonra yapılabilir.",
+    s:[["kabul","Kabul et. İş mevcut bütçe ve süre içinde eklenir."],["degisiklik","Değişiklik talebiyle kabul et. İş eklenir; proje bütçesi ve taahhüt süresi aynı ölçüde revize edilir, müşteri memnuniyeti biraz düşer."],["reddet","Reddet. Plan değişmez, müşteri memnuniyeti belirgin düşer."]]};}
+function pjDurumOlc(G){var y=PY.sayi(PJ.t.yedek);return'<div class="pj-olc"><div class="'+(G.gecikme?"kotu":"iyi")+'"><b>'+G.K.sure+' / '+G.sinir+' hafta</b><span>Süre / taahhüt</span></div><div class="'+(G.asim?"kotu":"iyi")+'"><b>'+PY.para(G.maliyet)+'</b><span>Maliyet (bütçe '+PY.para(G.tavan)+')</span></div><div><b>'+PY.para(y-G.yedekKullanilan)+'</b><span>Kalan yedek akçe</span></div><div><b>'+G.memnuniyet+' / 100</b><span>Müşteri memnuniyeti</span></div></div>';}
+function pjYurut(){
+  var d=PJ.d,G=PY.gerceklesen(pjS()),s='<p class="pj-ust">Aşama 3</p><h1>Yürüt</h1><p class="soluk">Projeniz başladı. Artık ölçüt kendi taahhüdünüz: temel planınızın süresi ve bütçesi (faaliyet maliyeti + yedek akçe). Üç olayla karşılaşacaksınız; olaylar birer birer gelir. Her birinde bir karar verin ve gerekçenizi yazın. Verilen karar geri alınamaz.</p>'+pjDurumOlc(G);
+  d.olay.forEach(function(o,i){
+    var M=pjOlayMetni(o),bitti=i<d.karar.length,k=PJ.t.yurut.karar[i];
+    s+='<div class="kart pj-olay"><span class="pj-rozet">Olay '+(i+1)+' / 3 · '+M.b+'</span><p>'+M.t+'</p><div class="pj-sec">'+M.s.map(function(x){
+      return'<label><input type="radio" name="o'+i+'" data-k="yurut.karar.'+i+'.sec" value="'+x[0]+'"'+(k.sec===x[0]?" checked":"")+(bitti?" disabled":"")+'> <span>'+x[1]+'</span></label>';}).join("")+'</div>';
+    PJ.okuma=bitti;s+=pjMetin("yurut.karar."+i+".gerekce","Gerekçeniz <small>— neden bu seçenek? Diğerini neden seçmediniz?</small>","En az 60 karakter.",300);PJ.okuma=false;
+    if(!bitti)s+='<button class="ana" data-is="karar">Kararı onayla</button>';
+    else s+=pjKararGeri(i);
+    s+='</div>';});
+  if(d.karar.length>=3)s+='<h2 class="pj-h2">Yürütme sonrası takvim</h2><p class="soluk">Kalın çubuk gerçekleşen, altındaki ince gri çubuk temel plandır.</p>'+pjGantt(G.F,G.K,null,d.temel.K)+'<button class="ana" data-is="git4">İzlemeye geç</button>';
+  return s;}
+var PJ_SEC_AD={kabul:"Kabul",sikistir:"Sıkıştır",yedek:"Yedek akçe",ekbutce:"Ek bütçe",degisiklik:"Değişiklik talebi",reddet:"Reddet"};
+function pjKararGeri(i){
+  var d=PJ.d,o=d.olay[i],sec=d.karar[i].sec,E=PY.kararEtki(pjS(),i),ben=E.filter(function(x){return x.sec===sec;})[0];
+  var enIyi=E.slice().sort(function(a,b){return b.memnuniyet-a.memnuniyet||a.gecikme-b.gecikme||a.asim-b.asim||a.maliyet-b.maliyet;})[0];
+  var mm={};d.temel.F.forEach(function(f){mm[f.id]=f;});var not="";
+  if(o.tur==="gecikme")not=sec==="kabul"?"Gecikmeyi kabul ettiniz. Faaliyet kritik yolda olduğu için bitiş tarihi "+o.hafta+" hafta kaydı"+(ben.gecikme?"; taahhüt ettiğiniz süre "+ben.gecikme+" hafta aşıldı":"")+". Sıkıştırma bunu "+PY.para(o.hafta*d.katsayi.SikistirmaOrani*mm[o.hedef].maliyet)+" karşılığında önleyebilirdi. Doğru karar, gecikmenin müşteriye maliyetinin sıkıştırma bedelinden büyük olup olmadığına bağlıdır."
+    :"Sıkıştırdınız: süre korundu, bedeli ek maliyet oldu. Sıkıştırma yalnızca kritik yoldaki faaliyetlerde işe yarar; bu faaliyet kritik yoldaydı, yani para doğru yere harcandı."+(ben.asim?" Ancak taahhüt ettiğiniz bütçe "+PY.para(ben.asim)+" aşıldı.":"");
+  else if(o.tur==="maliyet")not=sec==="yedek"?"Artışı yedek akçeden karşıladınız; yedek akçe tam da bu tür tanımlı riskler içindir. Kalan yedek akçe: "+PY.para(ben.kalanYedek)+"."+(ben.kalanYedek<0?" Yedek akçe yetmedi; bütçe aşıldı. Yedek akçeyi belirlerken risklerin beklenen parasal değerine bakmıştınız; tutar yeterli miydi?":"")
+    :"Müşteriden ek bütçe istediniz; memnuniyet düştü. Yedek akçeniz "+PY.para(PY.sayi(PJ.t.yedek))+" iken bu talep müşteriye \"riskleri öngörmedik\" mesajı verir.";
+  else not=sec==="kabul"?"Talebi bütçe ve süreyi değiştirmeden kabul ettiniz. Bu, kapsam kaymasının ta kendisidir: iş eklendi ama taahhüt aynı kaldı."+(ben.gecikme||ben.asim?" Sonuç: "+(ben.gecikme?ben.gecikme+" hafta gecikme ":"")+(ben.asim?PY.para(ben.asim)+" bütçe aşımı":"")+".":"")
+    :sec==="degisiklik"?"Değişiklik talebi yolunu izlediniz: iş eklendi, bütçe ve süre resmen revize edildi. Doğru süreç budur; bedeli küçük bir memnuniyet kaybıdır."
+    :"Talebi reddettiniz; plan korundu ama memnuniyet belirgin düştü. Değişiklik talebiyle kabul etmek çoğu zaman daha iyi bir orta yoldur.";
+  var t='<div class="pj-geri"><b>Geri bildirim</b><p>'+h(not)+'</p><div class="pj-kaydir"><table class="pj-t"><tr><th>Seçenek</th><th></th><th>Süre / taahhüt</th><th>Maliyet / bütçe</th><th>Memnuniyet</th></tr>';
+  E.forEach(function(x){t+='<tr class="'+(x.sec===sec?"kr":"")+'"><td>'+PJ_SEC_AD[x.sec]+(x.sec===sec?" (sizin)":"")+'</td><td>'+(x===enIyi?"★":"")+'</td><td>'+x.sure+' / '+x.sinir+'</td><td>'+PY.para(x.maliyet)+' / '+PY.para(x.tavan)+'</td><td>'+x.memnuniyet+'</td></tr>';});
+  return t+'</table></div><p class="soluk">★ Bu ana kadarki kararlarınızla müşteri memnuniyetini en yüksek tutan seçenek. Tek doğru yoktur; gerekçeniz önemlidir.</p></div>';
+}
+function pjIzle(){
+  var d=PJ.d,S=pjS(),G=PY.gerceklesen(S),E=PY.kazanilmis(S,G),tamam=d.izle.tamam;
+  var s='<p class="pj-ust">Aşama 4</p><h1>İzle</h1><p class="soluk">Durum tarihi: '+E.T+'. hafta sonu (Gantt şemasında kesikli çizgi). Aşağıdaki değerlerden maliyet ve takvim performans göstergelerini kendiniz hesaplayın. Ders notu: Hafta 12.</p>'+pjGantt(G.F,G.K,E.T,d.temel.K)+
+  '<div class="pj-olc"><div><b>'+PY.para(E.PV)+'</b><span>Planlanan değer (PV)</span></div><div><b>'+PY.para(E.EV)+'</b><span>Kazanılmış değer (EV)</span></div><div><b>'+PY.para(E.AC)+'</b><span>Gerçekleşen maliyet (AC)</span></div><div><b>'+PY.para(E.BAC)+'</b><span>Tamamlanma bütçesi (BAC)</span></div></div>';
+  PJ.okuma=tamam;
+  s+='<div class="pj-sat iki"><div><label for="izle.cpi">CPI <small>(iki ondalık)</small></label>'+pjKutu("izle.cpi","Örn. 0,94","text",' id="izle.cpi" inputmode="decimal"')+'</div><div><label for="izle.spi">SPI <small>(iki ondalık)</small></label>'+pjKutu("izle.spi","Örn. 1,05","text",' id="izle.spi" inputmode="decimal"')+'</div></div>'+
+    pjMetin("izle.yorum","Yorumunuz <small>— proje bütçe ve takvim açısından ne durumda, ne yapmayı önerirsiniz?</small>","En az 60 karakter.");
+  PJ.okuma=false;
+  s+='<div id="pjIzleSonuc"></div>';
+  s+=tamam?'<div class="pj-olc"><div><b>'+E.CPI.toFixed(2).replace(".",",")+'</b><span>CPI</span></div><div><b>'+E.SPI.toFixed(2).replace(".",",")+'</b><span>SPI</span></div><div><b>'+PY.para(E.BAC/E.CPI)+'</b><span>Tamamlanma tahmini (BAC / CPI)</span></div></div><button class="ana" data-is="git5">Kapanışa geç</button>'
+    :'<button class="ana" data-is="izle">Hesabımı denetle</button>'+(d.izle.deneme?'<p class="soluk">Deneme sayınız: '+d.izle.deneme+'</p>':'');
+  return s;}
+function pjKapat(){
+  var d=PJ.d,S=pjS(),G=PY.gerceklesen(S),T=d.temel,pm=PY.topla(T.F,"maliyet");
+  var s='<p class="pj-ust">Aşama 5</p><h1>Kapat</h1><p class="soluk">Planladığınız ile gerçekleşeni karşılaştırın ve projenizi teslim edin. Ders notu: Hafta 14.</p><div class="pj-kaydir"><table class="pj-t"><tr><th>Gösterge</th><th>Plan</th><th>Gerçekleşen</th><th>Fark</th></tr>'+
+  '<tr><td>Süre (hafta)</td><td>'+T.K.sure+'</td><td>'+G.K.sure+'</td><td>'+(G.K.sure-T.K.sure)+'</td></tr><tr><td>Maliyet</td><td>'+PY.para(pm)+'</td><td>'+PY.para(G.maliyet)+'</td><td>'+PY.para(G.maliyet-pm)+'</td></tr>'+
+  '<tr><td>Yedek akçe</td><td>'+PY.para(PY.sayi(PJ.t.yedek))+'</td><td>'+PY.para(G.yedekKullanilan)+' kullanıldı</td><td></td></tr></table></div>'+pjDurumOlc(G);
+  PJ.okuma=!!d.teslim;
+  s+=pjMetin("kapat.fark","Sapmanın nedeni <small>— plan ile gerçekleşen arasındaki farkı en çok hangi kararınız belirledi?</small>","En az 60 karakter.")+pjMetin("kapat.ders","Öğrenilen ders <small>— aynı projeyi yeniden planlasanız neyi farklı yapardınız?</small>","En az 60 karakter.");
+  PJ.okuma=false;
+  if(d.teslim){
+    s+='<div class="kart"><b>Projeniz tamamlandı.</b><p>Teslim kodu: <code>'+h(d.teslim.kod)+'</code> · '+new Date(d.teslim.zaman).toLocaleString("tr-TR")+'</p><h2 class="pj-h2">Proje karneniz</h2><div class="pj-kaydir"><table class="pj-t"><tr><th>Olay</th><th>Kararınız</th><th>Memnuniyeti en yüksek tutan</th></tr>';
+    d.olay.forEach(function(o,i){var E=PY.kararEtki(S,i),en=E.slice().sort(function(a,b){return b.memnuniyet-a.memnuniyet||a.gecikme-b.gecikme||a.asim-b.asim||a.maliyet-b.maliyet;})[0];
+      s+='<tr><td>'+(i+1)+'. '+pjOlayMetni(o).b+'</td><td>'+PJ_SEC_AD[d.karar[i].sec]+'</td><td>'+PJ_SEC_AD[en.sec]+(en.sec===d.karar[i].sec?' ✔':'')+'</td></tr>';});
+    s+='</table></div><ul class="pj-dnt">'+(G.gecikme?'<li class="u">⚠ Taahhüt ettiğiniz süreyi '+G.gecikme+' hafta aştınız.</li>':'<li class="t">✔ Taahhüt ettiğiniz süre içinde bitirdiniz.</li>')+
+      (G.asim?'<li class="u">⚠ Taahhüt ettiğiniz bütçeyi '+PY.para(G.asim)+' aştınız.</li>':'<li class="t">✔ Taahhüt ettiğiniz bütçe içinde kaldınız.</li>')+
+      (G.memnuniyet>=80?'<li class="t">✔ Müşteri memnuniyeti '+G.memnuniyet+'.</li>':'<li class="u">⚠ Müşteri memnuniyeti '+G.memnuniyet+'. Hangi karar en çok düşürdü?</li>')+'</ul>'+
+      '<p class="soluk">Proje nota sayılmaz. Planınızı düzeltip istediğiniz kadar yeniden deneyebilirsiniz; her denemede olaylar yeniden üretilir.</p><button class="ana" data-is="sifirla">Planımı düzeltip yeniden dene</button></div>';
+  } else s+='<button class="ana" data-is="teslim">Projeyi kapat ve karnemi gör</button>';
+  return s;}
+
+function pjLogAlt(onekler){var o={};Object.keys(PJ.log).forEach(function(k){if(onekler.some(function(p){return k.indexOf(p)===0;}))o[k]=PJ.log[k];});return o;}
+function pjLogSil(o){Object.keys(o).forEach(function(k){delete PJ.log[k];});pjYedekle();}
+function pjTaslakGonder(){var t=PJ.t;return{baslat:t.baslat,paydas:t.paydas,kapsam:t.kapsam,faaliyet:t.faaliyet,risk:t.risk,yedek:t.yedek};}
+function pjYeterli(x){return String(x||"").trim().length>=60;}
+function pjSunucu(ad,args,ok,b){
+  if(b)b.disabled=true;var dn=document.getElementById("pjDurum");if(dn)dn.textContent="Kaydediliyor…";
+  var kos=google.script.run.withSuccessHandler(function(r){if(b)b.disabled=false;if(dn)dn.textContent="";if(!r||!r.ok){pjToast((r&&r.hata)||"İşlem yapılamadı.");var dn2=document.getElementById("pjDurum");if(dn2)dn2.textContent=(r&&r.hata)||"";return;}ok(r);})
+    .withFailureHandler(function(e){if(b)b.disabled=false;pjToast("Bağlantı hatası. Yanıtlarınız bu cihazda saklı; yeniden deneyin.");if(dn)dn.textContent="Bağlantı hatası: "+(e&&e.message||"");});kos[ad].apply(kos,args);
+}
+function pjIs(is,b){
+  if(is==="git2"){PJ.gor=2;return pjCiz();}if(is==="git3"){PJ.gor=3;return pjCiz();}if(is==="git4"){PJ.gor=4;return pjCiz();}if(is==="git5"){PJ.gor=5;return pjCiz();}
+  if(is==="baslat"){var hb=PY.baslatHata(pjS());if(hb.length)return pjToast(hb[0]);var l=pjLogAlt(["baslat.","paydas."]);
+    return pjSunucu("api_projeBaslat",[G.no,G.kod,pjTaslakGonder(),l],function(r){pjLogSil(l);PJ.d=r.durum;PJ.gor=2;PJ.son="Başlat aşaması kaydedildi.";pjCiz();},b);}
+  if(is==="kilit"){var D=pjPlanGuncelle();if(D.hata.length)return pjToast("Önce kırmızı satırlardaki eksikleri giderin.");
+    if(b.dataset.emin!=="1"){b.dataset.emin="1";b.textContent="Emin misiniz? Plan değişmeyecek. Onaylamak için yeniden basın.";return;}
+    var l2=pjLogAlt(["kapsam.","faaliyet.","risk.","yedek"]);
+    return pjSunucu("api_projeKilit",[G.no,G.kod,pjTaslakGonder(),l2],function(r){pjLogSil(l2);PJ.d=r.durum;PJ.gor=3;PJ.son="Planınız sunucuda kilitlendi.";pjCiz();},b);}
+  if(is==="karar"){var i=PJ.d.karar.length,k=PJ.t.yurut.karar[i];if(!k.sec)return pjToast("Bir seçenek işaretleyin.");if(!pjYeterli(k.gerekce))return pjToast("Gerekçeniz en az 60 karakter olmalı.");
+    var l3=pjLogAlt(["yurut.karar."+i+"."]);
+    return pjSunucu("api_projeKarar",[G.no,G.kod,i,k.sec,k.gerekce,l3],function(r){pjLogSil(l3);PJ.d=r.durum;PJ.son="";pjCiz();var o=m.querySelectorAll(".pj-olay");if(o.length)o[o.length-1].scrollIntoView({behavior:"smooth"});},b);}
+  if(is==="izle"){var z=PJ.t.izle;if(!PY.sayi(z.cpi)||!PY.sayi(z.spi))return pjToast("CPI ve SPI için sayı girin.");if(!pjYeterli(z.yorum))return pjToast("Yorumunuz en az 60 karakter olmalı.");
+    var l4=pjLogAlt(["izle."]);
+    return pjSunucu("api_projeIzle",[G.no,G.kod,z.cpi,z.spi,z.yorum,l4],function(r){pjLogSil(l4);PJ.d=r.durum;
+      if(!r.dogru){var e=document.getElementById("pjIzleSonuc"),S2=pjS(),E2=PY.kazanilmis(S2,PY.gerceklesen(S2)),v=function(x){return x.toFixed(2).replace(".",",");};
+        if(e)e.innerHTML='<ul class="pj-dnt">'+r.ipucu.map(function(x){return'<li class="h">✖ '+h(x)+'</li>';}).join("")+'</ul>'+(r.durum.izle.deneme>=3?'<div class="pj-geri"><b>Çözüm</b><p>CPI = EV / AC = '+PY.para(E2.EV)+' / '+PY.para(E2.AC)+' = '+v(E2.CPI)+'<br>SPI = EV / PV = '+PY.para(E2.EV)+' / '+PY.para(E2.PV)+' = '+v(E2.SPI)+'</p><p class="soluk">Değerleri iki ondalıkla yazıp yeniden denetleyin.</p></div>':'<p class="soluk">Deneme '+r.durum.izle.deneme+'. Üç denemeden sonra çözüm gösterilir.</p>');return;}pjCiz();},b);}
+  if(is==="sifirla"){
+    if(b.dataset.emin!=="1"){b.dataset.emin="1";b.textContent="Emin misiniz? Bu deneme arşivlenir, planınız düzenlemeye açılır. Onaylamak için yeniden basın.";return;}
+    return pjSunucu("api_projeSifirla",[G.no,G.kod],function(r){PJ.d=r.durum;var y=pjBos();PJ.t.yurut=y.yurut;PJ.t.izle=y.izle;PJ.t.kapat=y.kapat;pjYedekle();PJ.gor=2;PJ.son="Yeni deneme başladı. Planınızı düzeltip yeniden kilitleyin.";pjCiz();},b);}
+  if(is==="teslim"){var c=PJ.t.kapat;if(!pjYeterli(c.fark)||!pjYeterli(c.ders))return pjToast("İki alan da en az 60 karakter olmalı.");
+    var l5=pjLogAlt(["kapat."]);
+    return pjSunucu("api_projeTeslim",[G.no,G.kod,c.fark,c.ders,l5],function(r){pjLogSil(l5);PJ.d=r.durum;PJ.son="";pjCiz();},b);}
+}
+// Taslak: her değişiklikte bu cihaza, birkaç saniye sonra sunucuya kaydedilir.
+function pjKaydetSimdi(){clearTimeout(PJ.zaman);if(!PJ.d||PJ.d.kilit||!PJ.kirli)return;PJ.kirli=false;
+  google.script.run.withSuccessHandler(function(r){var e=document.getElementById("pjDurum");if(e&&r&&r.ok)e.textContent="Taslak sunucuya kaydedildi · "+new Date().toLocaleTimeString("tr-TR");})
+    .withFailureHandler(function(){PJ.kirli=true;}).api_projeTaslak(G.no,G.kod,pjTaslakGonder());}
+function pjDisaAktar(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({ders:"py",no:G.no,taslak:pjTaslakGonder()})],{type:"application/json"}));a.download="PY-"+G.no+"-yedek.json";document.body.appendChild(a);a.click();a.remove();}
+function pjIceAktar(e){var f=e.target.files[0];if(!f)return;var o=new FileReader();o.onload=function(){try{var d=JSON.parse(o.result);if(d.ders!=="py"||!d.taslak)throw 0;pjBirlestir(PJ.t,d.taslak);PJ.kirli=true;pjYedekle();pjKaydetSimdi();pjCiz();pjToast("Yedek yüklendi.");}catch(x){pjToast("Bu dosya okunamadı.");}};o.readAsText(f);}
+function pjAlan(e){return e.target&&e.target.getAttribute&&PJ.d&&m.className==="genis"?e.target.getAttribute("data-k"):null;}
+document.addEventListener("input",function(e){var k=pjAlan(e);if(!k)return;
+  pjKoy(k,e.target.type==="checkbox"?e.target.checked:e.target.value);
+  var sy=m.querySelector('[data-say="'+k+'"]');if(sy)sy.textContent=e.target.value.length+" / "+e.target.maxLength;
+  pjYedekle();if(PJ.gor===1){pjStrateji();pjBasGuncelle();}if(PJ.gor===2)pjPlanGuncelle();
+  if(!PJ.d.kilit&&!/^(yurut|izle|kapat)\./.test(k)){PJ.kirli=true;clearTimeout(PJ.zaman);PJ.zaman=setTimeout(pjKaydetSimdi,8000);}});
+document.addEventListener("change",function(e){var k=pjAlan(e);if(!k)return;pjKoy(k,e.target.value);pjYedekle();if(PJ.gor===1){pjStrateji();pjBasGuncelle();}});
+// Yapıştırma ve sürükle-bırak kapalı; denemeler ve alanlarda geçen süre kaydedilir.
+function pjKayit(k){return PJ.log[k]||(PJ.log[k]={sn:0,yp:0});}
+["paste","drop"].forEach(function(ad){document.addEventListener(ad,function(e){var k=pjAlan(e);if(!k)return;e.preventDefault();pjKayit(k).yp++;pjYedekle();pjToast("Yapıştırma kapalı. Yanıtınızı elle yazın.");});});
+document.addEventListener("contextmenu",function(e){if(pjAlan(e))e.preventDefault();});
+document.addEventListener("focusin",function(e){var k=pjAlan(e);PJ.odak=k?{k:k,t:Date.now()}:null;});
+document.addEventListener("focusout",function(){if(PJ.odak){pjKayit(PJ.odak.k).sn+=Math.round((Date.now()-PJ.odak.t)/1000);PJ.odak=null;pjYedekle();}});
+window.addEventListener("pagehide",function(){if(PJ.d)pjKaydetSimdi();});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&G.deneme&&!gonderildi){G.sekme++;kaydet();}});
+girisEkrani();
+</script></body></html>
